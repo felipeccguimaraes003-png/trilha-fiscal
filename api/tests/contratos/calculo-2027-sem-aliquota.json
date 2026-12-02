@@ -1,0 +1,50 @@
+{
+  "gravado_em": "2026-12-02T19:24:16+00:00",
+  "calculadora": {
+    "versaoApp": "1.7.3",
+    "versaoDb": "V0074"
+  },
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/observabilidade/regime-geral",
+    "corpo": {
+      "id": "contrato-2027-sem",
+      "versao": "1.0.0",
+      "dhFatoGerador": "2027-03-10T10:00:00-03:00",
+      "municipio": 5208707,
+      "uf": "GO",
+      "itens": [
+        {
+          "numero": 1,
+          "ncm": "84713012",
+          "cst": "000",
+          "cClassTrib": "000001",
+          "baseCalculo": 1000.0,
+          "quantidade": 1,
+          "unidade": "UN"
+        }
+      ]
+    }
+  },
+  "status": 200,
+  "cabecalhos": {
+    "x-warning-dados-simulados": "6"
+  },
+  "resposta": {
+    "objetos": [
+      {
+        "nObj": 1,
+        "estadoItem": "INCONSISTENCIA_ENTRADA",
+        "erros": [
+          {
+            "type": "http://localhost/api/calculadora/observabilidade/erros?codigo=REG-037",
+            "title": "Alíquotas nominais não informadas",
+            "code": "REG-037",
+            "pointer": "#/itens/0/aliquotasNominais",
+            "detail": "As alíquotas nominais (os três campos cbs, ibsEstadual e ibsMunicipal) devem ser informadas para operações com fato gerador a partir de 01/01/2027"
+          }
+        ]
+      }
+    ]
+  }
+}

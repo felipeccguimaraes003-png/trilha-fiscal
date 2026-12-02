@@ -1,0 +1,64 @@
+{
+  "observacao": "Matriz de cobertura documento × aspecto × localidade. A linha mais específica vence: município > UF > '*'. Uma combinação sem linha nenhuma é 'pendente-fonte'. Nunca preencher lacuna com regra inventada.",
+  "status": {
+    "coberto": "A Trilha trata esta combinação e mostra a fonte.",
+    "parcial": "Parte está coberta; o motivo diz o que falta.",
+    "pendente-fonte": "Ainda não há fonte oficial lida e confirmada no pacote.",
+    "fora-escopo": "Fica de fora de propósito nesta versão; o motivo diz por quê."
+  },
+  "aspectos": {
+    "calculo": "Cálculo de IBS e CBS pelo componente oficial",
+    "classificacao": "Conferência da cClassTrib contra os documentos em que ela é válida",
+    "leiaute-xml": "Geração e validação do grupo de tributação no esquema oficial",
+    "trilha": "Fluxo guiado com perguntas e sugestão do documento",
+    "regras-locais": "Regras estaduais ou municipais próprias (ICMS, ISS, emissor municipal)"
+  },
+  "linhas": [
+    {"documento": "nfe", "aspecto": "calculo", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "lc214"], "motivo": "Cálculo pelo componente oficial 1.7.3."},
+    {"documento": "nfe", "aspecto": "classificacao", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "tabela-cclasstrib"], "motivo": "Lista oficial de documentos de cada cClassTrib."},
+    {"documento": "nfe", "aspecto": "leiaute-xml", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "portal-nfe"], "motivo": "O componente oficial gera e valida o grupo IBSCBS (versão de NT informada pelo componente)."},
+    {"documento": "nfe", "aspecto": "trilha", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["lc214"], "motivo": "Venda de bem móvel material: local da operação pelo art. 11, I e § 1º."},
+    {"documento": "nfe", "aspecto": "regras-locais", "uf": "*", "municipio": "*", "status": "fora-escopo", "vigencia_inicio": "2026-01-01", "fontes": [], "motivo": "ICMS, ICMS-ST e benefícios estaduais não entram no MVP."},
+
+    {"documento": "nfce", "aspecto": "calculo", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "lc214"], "motivo": "Cálculo pelo componente oficial 1.7.3."},
+    {"documento": "nfce", "aspecto": "classificacao", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "tabela-cclasstrib"], "motivo": "Lista oficial de documentos de cada cClassTrib."},
+    {"documento": "nfce", "aspecto": "leiaute-xml", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "portal-nfe"], "motivo": "O componente oficial gera e valida o grupo IBSCBS."},
+    {"documento": "nfce", "aspecto": "trilha", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["lc214"], "motivo": "Venda presencial a consumidor final: local da operação pelo art. 11, I."},
+    {"documento": "nfce", "aspecto": "regras-locais", "uf": "*", "municipio": "*", "status": "fora-escopo", "vigencia_inicio": "2026-01-01", "fontes": [], "motivo": "Regras estaduais da NFC-e não entram no MVP."},
+
+    {"documento": "nfse", "aspecto": "calculo", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "lc214"], "motivo": "Cálculo pelo componente oficial a partir da NBS."},
+    {"documento": "nfse", "aspecto": "classificacao", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "tabela-cclasstrib"], "motivo": "Lista oficial de documentos de cada cClassTrib."},
+    {"documento": "nfse", "aspecto": "leiaute-xml", "uf": "*", "municipio": "*", "status": "parcial", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "nfse-nacional"], "motivo": "O componente oficial 1.7.3 valida o XML da NFS-e, mas não gera o grupo."},
+    {"documento": "nfse", "aspecto": "trilha", "uf": "*", "municipio": "*", "status": "parcial", "vigencia_inicio": "2026-01-01", "fontes": ["lc214"], "motivo": "Para serviço, a pessoa escolhe qual inciso do art. 11 descreve a situação; a Trilha não deduz sozinha."},
+    {"documento": "nfse", "aspecto": "regras-locais", "uf": "*", "municipio": "*", "status": "pendente-fonte", "vigencia_inicio": "2026-01-01", "fontes": ["nfse-nacional"], "motivo": "ISS e emissor variam por município; nenhum município foi confirmado no pacote."},
+    {"documento": "nfse", "aspecto": "regras-locais", "uf": "GO", "municipio": "5208707", "status": "pendente-fonte", "vigencia_inicio": "2026-01-01", "fontes": ["goiania-faq-nfse"], "motivo": "Piloto Goiânia: fontes divergem sobre o emissor municipal em 2026. Fica pendente até confirmar no documento oficial da prefeitura."},
+
+    {"documento": "cte", "aspecto": "calculo", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr"], "motivo": "Cálculo pelo componente oficial."},
+    {"documento": "cte", "aspecto": "classificacao", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr"], "motivo": "Lista oficial de documentos de cada cClassTrib."},
+    {"documento": "cte", "aspecto": "leiaute-xml", "uf": "*", "municipio": "*", "status": "parcial", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "portal-cte"], "motivo": "O componente oficial gera e valida o grupo; a Trilha ainda não mostra esse XML."},
+    {"documento": "cte", "aspecto": "trilha", "uf": "*", "municipio": "*", "status": "parcial", "vigencia_inicio": "2026-01-01", "fontes": ["lc214"], "motivo": "A Trilha sugere o documento e aplica o art. 11, VII; campos próprios do CT-e ficam para depois."},
+
+    {"documento": "cte-os", "aspecto": "calculo", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr"], "motivo": "Cálculo pelo componente oficial."},
+    {"documento": "cte-os", "aspecto": "classificacao", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr"], "motivo": "Lista oficial de documentos de cada cClassTrib."},
+    {"documento": "cte-os", "aspecto": "leiaute-xml", "uf": "*", "municipio": "*", "status": "pendente-fonte", "vigencia_inicio": "2026-01-01", "fontes": ["portal-cte"], "motivo": "O componente oficial 1.7.3 não gera nem valida o grupo do CT-e OS."},
+    {"documento": "cte-os", "aspecto": "trilha", "uf": "*", "municipio": "*", "status": "parcial", "vigencia_inicio": "2026-01-01", "fontes": ["lc214"], "motivo": "A Trilha sugere o documento e aplica o art. 11, VI; campos próprios ficam para depois."},
+
+    {"documento": "mdfe", "aspecto": "calculo", "uf": "*", "municipio": "*", "status": "fora-escopo", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "portal-mdfe"], "motivo": "O MDF-e não está na lista de documentos do componente oficial 1.7.3. A Trilha não conclui nada sobre IBS/CBS nele."},
+    {"documento": "mdfe", "aspecto": "leiaute-xml", "uf": "*", "municipio": "*", "status": "fora-escopo", "vigencia_inicio": "2026-01-01", "fontes": ["portal-mdfe"], "motivo": "Sem grupo de tributação no componente oficial 1.7.3; consulte o portal do MDF-e."},
+
+    {"documento": "bpe", "aspecto": "calculo", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr"], "motivo": "Cálculo pelo componente oficial."},
+    {"documento": "bpe", "aspecto": "classificacao", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr"], "motivo": "Lista oficial de documentos de cada cClassTrib."},
+    {"documento": "bpe", "aspecto": "leiaute-xml", "uf": "*", "municipio": "*", "status": "parcial", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "portal-bpe"], "motivo": "O componente oficial gera e valida o grupo; a Trilha ainda não mostra esse XML."},
+    {"documento": "bpe", "aspecto": "trilha", "uf": "*", "municipio": "*", "status": "parcial", "vigencia_inicio": "2026-01-01", "fontes": ["lc214"], "motivo": "A Trilha sugere o documento e aplica o art. 11, VI."},
+
+    {"documento": "nf3e", "aspecto": "calculo", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr"], "motivo": "Cálculo pelo componente oficial."},
+    {"documento": "nf3e", "aspecto": "classificacao", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr"], "motivo": "Lista oficial de documentos de cada cClassTrib."},
+    {"documento": "nf3e", "aspecto": "leiaute-xml", "uf": "*", "municipio": "*", "status": "parcial", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr", "portal-nf3e"], "motivo": "O componente oficial gera e valida o grupo; a Trilha ainda não mostra esse XML."},
+    {"documento": "nf3e", "aspecto": "trilha", "uf": "*", "municipio": "*", "status": "parcial", "vigencia_inicio": "2026-01-01", "fontes": [], "motivo": "A Trilha sugere o documento, mas o local da operação de energia não está modelado no MVP."},
+
+    {"documento": "nfcom", "aspecto": "calculo", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr"], "motivo": "Cálculo pelo componente oficial."},
+    {"documento": "nfcom", "aspecto": "classificacao", "uf": "*", "municipio": "*", "status": "coberto", "vigencia_inicio": "2026-01-01", "fontes": ["calc-rr"], "motivo": "Lista oficial de documentos de cada cClassTrib."},
+    {"documento": "nfcom", "aspecto": "leiaute-xml", "uf": "*", "municipio": "*", "status": "pendente-fonte", "vigencia_inicio": "2026-01-01", "fontes": ["portal-nfcom"], "motivo": "O componente oficial 1.7.3 não gera nem valida o grupo da NFCom."},
+    {"documento": "nfcom", "aspecto": "trilha", "uf": "*", "municipio": "*", "status": "parcial", "vigencia_inicio": "2026-01-01", "fontes": ["lc214"], "motivo": "A Trilha sugere o documento e aplica o art. 11, IX quando a pessoa confirma que é serviço por meio físico."}
+  ]
+}

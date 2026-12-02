@@ -1,0 +1,13 @@
+{
+  "observacao": "O que esta versão NÃO faz, de propósito. Aparece na tela de resultado e na documentação.",
+  "fora_do_mvp": [
+    {"id": "simples-nacional", "titulo": "Simples Nacional", "motivo": "Usa outro componente oficial (calculadora-rtc-simples-nacional). Em 2026 as alíquotas de teste não se aplicam ao Simples (LC 214, art. 348, III, c).", "fontes": ["calc-sn", "lc214"], "fase": "Fase 3"},
+    {"id": "imposto-seletivo", "titulo": "Imposto Seletivo", "motivo": "O componente oficial calcula, mas a Trilha ainda não pergunta os dados próprios do IS.", "fontes": ["calc-rr"], "fase": "Fase 3"},
+    {"id": "tributos-atuais", "titulo": "Comparação com ICMS, ISS, PIS e Cofins", "motivo": "Depende de regras estaduais e municipais que ainda não estão no pacote com fonte.", "fontes": [], "fase": "Fase 4"},
+    {"id": "creditos", "titulo": "Apuração de créditos", "motivo": "O MVP mostra o débito da operação; a apuração do período fica fora.", "fontes": [], "fase": "Fase 4"},
+    {"id": "split-payment", "titulo": "Split payment", "motivo": "Regras operacionais ainda em definição; só texto educativo.", "fontes": [], "fase": "Fase 4"},
+    {"id": "cashback", "titulo": "Cashback (devolução a famílias de baixa renda)", "motivo": "Não é calculado por operação na nota.", "fontes": [], "fase": "Fase 4"},
+    {"id": "regimes-especificos", "titulo": "Regimes específicos (combustíveis, financeiros, imóveis etc.)", "motivo": "Cada um tem base e regras próprias.", "fontes": ["lc214"], "fase": "Fase 4"},
+    {"id": "geracao-xml-nota", "titulo": "Geração da nota fiscal completa", "motivo": "O MVP só gera e valida o grupo de tributação de exemplo, nunca uma nota para uso real.", "fontes": ["calc-rr"], "fase": "Sem previsão"}
+  ]
+}

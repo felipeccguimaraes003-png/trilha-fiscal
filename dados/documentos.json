@@ -1,0 +1,14 @@
+{
+  "observacao": "Catálogo dos documentos fiscais tratados. 'codigo_oficial' é o código usado pelo componente oficial (dados-abertos/dfe/grupos e tiposDfeClassificacao). A sugestão de documento é orientação educativa: o leiaute oficial de cada documento decide.",
+  "documentos": [
+    {"id": "nfe", "nome": "NF-e", "titulo": "Nota Fiscal Eletrônica", "modelo": "55", "codigo_oficial": "NFE", "sigla_classificacao": "NF-e", "grupo": "mercadorias", "fonte": "portal-nfe"},
+    {"id": "nfce", "nome": "NFC-e", "titulo": "Nota Fiscal de Consumidor Eletrônica", "modelo": "65", "codigo_oficial": "NFCE", "sigla_classificacao": "NFC-e", "grupo": "mercadorias", "fonte": "portal-nfe"},
+    {"id": "nfse", "nome": "NFS-e", "titulo": "Nota Fiscal de Serviço Eletrônica (padrão nacional)", "modelo": "91", "codigo_oficial": "NFSE", "sigla_classificacao": "NFS-e", "grupo": "servicos", "fonte": "nfse-nacional"},
+    {"id": "cte", "nome": "CT-e", "titulo": "Conhecimento de Transporte Eletrônico", "modelo": "57", "codigo_oficial": "CTE", "sigla_classificacao": "CT-e", "grupo": "transportes", "fonte": "portal-cte"},
+    {"id": "cte-os", "nome": "CT-e OS", "titulo": "Conhecimento de Transporte Eletrônico para Outros Serviços", "modelo": "67", "codigo_oficial": "CTEOS", "sigla_classificacao": "CT-e OS", "grupo": "transportes", "fonte": "portal-cte"},
+    {"id": "mdfe", "nome": "MDF-e", "titulo": "Manifesto Eletrônico de Documentos Fiscais", "modelo": "58", "codigo_oficial": null, "sigla_classificacao": null, "grupo": "transportes", "fonte": "portal-mdfe"},
+    {"id": "bpe", "nome": "BP-e", "titulo": "Bilhete de Passagem Eletrônico", "modelo": "63", "codigo_oficial": "BPE", "sigla_classificacao": "BP-e", "grupo": "transportes", "fonte": "portal-bpe"},
+    {"id": "nf3e", "nome": "NF3e", "titulo": "Nota Fiscal de Energia Elétrica Eletrônica", "modelo": "66", "codigo_oficial": "NF3E", "sigla_classificacao": "NF3-e", "grupo": "faturas", "fonte": "portal-nf3e"},
+    {"id": "nfcom", "nome": "NFCom", "titulo": "Nota Fiscal Fatura de Serviços de Comunicação Eletrônica", "modelo": "62", "codigo_oficial": "NFCOM", "sigla_classificacao": "NFCom", "grupo": "faturas", "fonte": "portal-nfcom"}
+  ]
+}

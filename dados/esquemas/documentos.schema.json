@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["documentos"],
+  "properties": {
+    "observacao": {"type": "string"},
+    "documentos": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "nome", "titulo", "modelo", "codigo_oficial", "sigla_classificacao", "grupo", "fonte"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+          "nome": {"type": "string"}, "titulo": {"type": "string"},
+          "modelo": {"type": "string", "pattern": "^\d{2}$"},
+          "codigo_oficial": {"type": ["string", "null"]},
+          "sigla_classificacao": {"type": ["string", "null"]},
+          "grupo": {"enum": ["mercadorias", "servicos", "transportes", "faturas"]},
+          "fonte": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["fora_do_mvp"],
+  "properties": {
+    "observacao": {"type": "string"},
+    "fora_do_mvp": {"type": "array", "items": {"type": "object", "required": ["id", "titulo", "motivo", "fontes", "fase"]}}
+  }
+}

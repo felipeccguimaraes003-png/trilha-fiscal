@@ -1,0 +1,56 @@
+{
+  "gravado_em": "2026-12-02T19:24:16+00:00",
+  "calculadora": {
+    "versaoApp": "1.7.3",
+    "versaoDb": "V0074"
+  },
+  "requisicao": {
+    "metodo": "GET",
+    "caminho": "/xml/validate",
+    "corpo": null
+  },
+  "status": 200,
+  "cabecalhos": {},
+  "resposta": [
+    {
+      "nome": "NFe",
+      "mnemonico": "nfe",
+      "versaoNotaTecnica": "v1.36"
+    },
+    {
+      "nome": "NFCe",
+      "mnemonico": "nfce",
+      "versaoNotaTecnica": "v1.36"
+    },
+    {
+      "nome": "NFSe",
+      "mnemonico": "nfse",
+      "versaoNotaTecnica": "v1.01.03 - NT004"
+    },
+    {
+      "nome": "CTe",
+      "mnemonico": "cte",
+      "versaoNotaTecnica": "v1.14a"
+    },
+    {
+      "nome": "CTe Simplificado",
+      "mnemonico": "cte-simplificado",
+      "versaoNotaTecnica": "v1.14a"
+    },
+    {
+      "nome": "BPe",
+      "mnemonico": "bpe",
+      "versaoNotaTecnica": "v1.14a"
+    },
+    {
+      "nome": "BPeTM",
+      "mnemonico": "bpe-tm",
+      "versaoNotaTecnica": "v1.14a"
+    },
+    {
+      "nome": "NF3E",
+      "mnemonico": "nf3e",
+      "versaoNotaTecnica": "v1.14a"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "observacao": "Regras explicativas usadas pela Trilha. Cada uma cita a fonte. Texto em linguagem simples; o texto legal manda.",
+  "marcos": [
+    {"id": "cbs-2026", "inicio": "2026-01-01", "fim": "2026-12-31", "texto": "CBS cobrada à alíquota de 0,9%.", "fonte": "lc214", "dispositivo": "art. 346"},
+    {"id": "ibs-2026", "inicio": "2026-01-01", "fim": "2026-12-31", "texto": "IBS cobrado à alíquota estadual de 0,1%.", "fonte": "lc214", "dispositivo": "art. 343"},
+    {"id": "dispensa-2026", "inicio": "2026-01-01", "fim": "2026-12-31", "texto": "Em 2026, quem cumpre as obrigações acessórias fica dispensado de recolher IBS e CBS; o valor aparece na nota, mas PIS e Cofins continuam devidos integralmente.", "fonte": "lc214", "dispositivo": "art. 348, §§ 1º e 2º"},
+    {"id": "simples-2026", "inicio": "2026-01-01", "fim": "2026-12-31", "texto": "As alíquotas de teste de 2026 não se aplicam às operações de optantes pelo Simples Nacional.", "fonte": "lc214", "dispositivo": "art. 348, III, c"},
+    {"id": "ibs-2027-2028", "inicio": "2027-01-01", "fim": "2028-12-31", "texto": "IBS cobrado a 0,05% (estadual) e 0,05% (municipal).", "fonte": "lc214", "dispositivo": "art. 344"},
+    {"id": "cbs-2027-2028", "inicio": "2027-01-01", "fim": "2028-12-31", "texto": "CBS à alíquota de referência fixada nos termos do art. 14, reduzida em 0,1 ponto percentual. O componente oficial 1.7.3 ainda não traz essa alíquota: ela precisa ser informada e o resultado sai como simulação.", "fonte": "lc214", "dispositivo": "art. 347"}
+  ],
+  "base": {"texto": "A base de cálculo é o valor da operação. Não entram nela o próprio IBS e CBS, o IPI e os descontos incondicionais, entre outros.", "fonte": "lc214", "dispositivo": "art. 12, § 2º"},
+  "local_operacao": [
+    {"id": "bem-presencial", "texto": "Bem móvel entregue na presença do comprador, no estabelecimento do fornecedor: o local da operação é o do estabelecimento.", "fonte": "lc214", "dispositivo": "art. 11, I e § 1º, I", "local": "origem"},
+    {"id": "bem-nao-presencial", "texto": "Bem móvel entregue fora do estabelecimento: o local da operação é o destino final indicado pelo comprador.", "fonte": "lc214", "dispositivo": "art. 11, I e § 1º, I", "local": "destino"},
+    {"id": "servico-pessoa-presencial", "texto": "Serviço prestado fisicamente sobre a pessoa ou fruído presencialmente: local da prestação.", "fonte": "lc214", "dispositivo": "art. 11, III", "local": "prestacao"},
+    {"id": "servico-imovel", "texto": "Serviço sobre bem imóvel: local do imóvel.", "fonte": "lc214", "dispositivo": "art. 11, II", "local": "prestacao"},
+    {"id": "servico-bem-movel", "texto": "Serviço prestado fisicamente sobre bem móvel: local da prestação.", "fonte": "lc214", "dispositivo": "art. 11, V", "local": "prestacao"},
+    {"id": "servico-evento", "texto": "Organização de feiras, congressos, espetáculos e congêneres: local do evento.", "fonte": "lc214", "dispositivo": "art. 11, IV", "local": "prestacao"},
+    {"id": "transporte-passageiros", "texto": "Transporte de passageiros: local de início do transporte.", "fonte": "lc214", "dispositivo": "art. 11, VI", "local": "origem"},
+    {"id": "transporte-carga", "texto": "Transporte de carga: local da entrega ao destinatário que consta no documento fiscal.", "fonte": "lc214", "dispositivo": "art. 11, VII", "local": "destino"},
+    {"id": "comunicacao-fisica", "texto": "Telefonia fixa e comunicação por cabos, fios ou fibras: local de instalação do terminal.", "fonte": "lc214", "dispositivo": "art. 11, IX", "local": "destino"},
+    {"id": "servico-demais", "texto": "Demais serviços, operação onerosa: domicílio principal do adquirente no País.", "fonte": "lc214", "dispositivo": "art. 11, X, a, 1", "local": "destino"}
+  ],
+  "sugestao_documento": {
+    "observacao": "Orientação educativa sobre qual documento costuma acompanhar a operação. A cClassTrib escolhida é conferida contra a lista oficial de documentos em que ela vale.",
+    "regras": [
+      {"natureza": "bem", "destinatario": "contribuinte", "presencial": null, "documentos": ["nfe"], "texto": "Venda de mercadoria para empresa: NF-e."},
+      {"natureza": "bem", "destinatario": "consumidor-final", "presencial": true, "documentos": ["nfce", "nfe"], "texto": "Venda presencial no varejo a consumidor final: NFC-e; a NF-e também pode ser usada."},
+      {"natureza": "bem", "destinatario": "consumidor-final", "presencial": false, "documentos": ["nfe"], "texto": "Venda não presencial a consumidor final (entrega, internet): NF-e."},
+      {"natureza": "servico", "categoria": "geral", "documentos": ["nfse"], "texto": "Prestação de serviço: NFS-e padrão nacional."},
+      {"natureza": "servico", "categoria": "transporte-carga", "documentos": ["cte"], "texto": "Transporte de carga: CT-e. O MDF-e acompanha o transporte, mas não está no componente oficial de cálculo."},
+      {"natureza": "servico", "categoria": "transporte-passageiros", "documentos": ["bpe", "cte-os"], "texto": "Transporte de passageiros: BP-e no transporte regular; CT-e OS em fretamento e outros serviços."},
+      {"natureza": "servico", "categoria": "comunicacao", "documentos": ["nfcom"], "texto": "Serviço de comunicação: NFCom."},
+      {"natureza": "servico", "categoria": "energia-eletrica", "documentos": ["nf3e"], "texto": "Fornecimento de energia elétrica: NF3e."}
+    ]
+  }
+}
