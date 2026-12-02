@@ -209,7 +209,8 @@ function VisaoTecnica({ recibo }: { recibo: Recibo }) {
   );
 }
 
-const GERA_GRUPO: Record<string, string> = { nfe: 'nfe', nfce: 'nfce', cte: 'cte', bpe: 'bpe', nf3e: 'nf3e' };
+// Só o que foi testado contra o componente oficial ao vivo (ver a matriz de cobertura).
+const GERA_GRUPO: Record<string, string> = { nfe: 'nfe', nfce: 'nfce' };
 const VALIDA: Record<string, string> = { ...GERA_GRUPO, nfse: 'nfse' };
 
 function VisaoDocumento({ recibo }: { recibo: Recibo }) {
@@ -261,7 +262,7 @@ function GrupoXml({ recibo }: { recibo: Recibo }) {
   if (!tipo) {
     return (
       <Mensagem tipo="info">
-        O componente oficial 1.7.3 não gera o grupo XML para este documento. Ele gera para NF-e, NFC-e, CT-e, BP-e e NF3e.
+        Nesta versão a Trilha gera o grupo XML só para NF-e e NFC-e, os casos testados contra o componente oficial. Veja a tela Cobertura.
       </Mensagem>
     );
   }
