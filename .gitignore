@@ -10,3 +10,4 @@ mutants/
 node_modules/
 web/dist/
 relatorios/local/
+web/coverage/
