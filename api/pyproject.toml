@@ -35,3 +35,9 @@ source = ["trilha_fiscal"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = false
+
+[tool.mutmut]
+# Mutação só no núcleo (regras, conferência, explicação, pacote, simulação). Rodar em Linux: tools/mutacao.sh
+source_paths = ["src/trilha_fiscal/nucleo/"]
+also_copy = ["src/trilha_fiscal/__init__.py", "src/trilha_fiscal/adaptadores/", "src/trilha_fiscal/web/", "tests/"]
+pytest_add_cli_args_test_selection = ["tests/unidade", "tests/propriedades"]

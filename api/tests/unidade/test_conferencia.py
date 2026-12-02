@@ -99,3 +99,35 @@ def test_conferir_grupo_isolado():
 @pytest.mark.parametrize("nome", ["calculo-2027-aliquota-informada"])
 def test_simulacao_oficial_tambem_fecha(nome):
     assert all(c.ok for c in conferir_resposta(contrato(nome)["resposta"]))
+
+
+# --- lacunas apontadas pelos testes de mutação ------------------------------------------------------
+
+
+def test_checagens_usam_o_numero_oficial_do_item_e_nao_a_posicao():
+    resposta = copy.deepcopy(RESPOSTA_2026)
+    resposta["objetos"][0]["nObj"] = 7
+    ids = {c.id for c in conferir_resposta(resposta)}
+    assert "item7.vCBS" in ids
+    assert "item1.vCBS" not in ids
+
+
+def test_item_sem_numero_usa_a_posicao():
+    resposta = copy.deepcopy(RESPOSTA_2026)
+    for objeto in resposta["objetos"]:
+        del objeto["nObj"]
+    ids = {c.id for c in conferir_resposta(resposta)}
+    assert {"item1.vCBS", "item2.vCBS"} <= ids
+
+
+def test_resposta_sem_total_confere_so_os_itens():
+    resposta = copy.deepcopy(RESPOSTA_2026)
+    del resposta["total"]
+    checagens = conferir_resposta(resposta)
+    assert checagens
+    assert not any(c.id.startswith("total.") for c in checagens)
+
+
+def test_toda_checagem_diz_o_que_confere():
+    for c in conferir_resposta(RESPOSTA_2026):
+        assert c.descricao and "=" in c.descricao, c

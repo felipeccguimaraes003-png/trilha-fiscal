@@ -260,3 +260,100 @@ def test_comparar_com_cenario_sem_resultado(pacote):
     diff = comparar(a, b)
     assert diff["total"] == {"a": "10.00", "b": None, "diferenca": None}
     assert all(d["b"] is None for d in diff["tributos"])
+
+
+# --- lacunas apontadas pelos testes de mutação ------------------------------------------------------
+
+import copy  # noqa: E402
+import hashlib  # noqa: E402
+
+from trilha_fiscal.nucleo import simulacao as modulo_simulacao  # noqa: E402
+
+
+def test_formato_canonico_do_hash_esta_fixado():
+    """Mudar este formato muda o hash de todo recibo já emitido: a reprodução deixaria de bater."""
+    assert modulo_simulacao._canonico({"b": 1, "a": ["ç", 2.5]}) == '{"a":["ç",2.5],"b":1}'.encode("utf-8")
+
+
+def test_hash_cobre_entrada_versoes_e_resposta_oficial(pacote):
+    recibo = simular(VENDA_BEM, pacote, PortaFalsa(RESP_BEM), agora=AGORA)
+    esperado = hashlib.sha256(modulo_simulacao._canonico(
+        {"entrada": recibo["entrada"], "versoes": recibo["versoes"], "resposta_oficial": recibo["resposta_oficial"]})).hexdigest()
+    assert recibo["hash"] == esperado
+
+
+def test_entrada_diferente_da_hash_diferente(pacote):
+    a = simular(VENDA_BEM, pacote, PortaFalsa(RESP_BEM), agora=AGORA)
+    b = simular(replace(VENDA_BEM, descricao="Outro notebook"), pacote, PortaFalsa(RESP_BEM), agora=AGORA)
+    assert a["hash"] != b["hash"]
+
+
+def test_id_da_requisicao_vem_da_entrada(pacote):
+    a = simular(VENDA_BEM, pacote, PortaFalsa(RESP_BEM), agora=AGORA)
+    esperado = "trilha-" + hashlib.sha256(modulo_simulacao._canonico(a["entrada"])).hexdigest()[:16]
+    assert a["requisicao_oficial"]["id"] == esperado
+    b = simular(replace(VENDA_BEM, valor=Decimal("999")), pacote, PortaFalsa(RESP_BEM), agora=AGORA)
+    assert b["requisicao_oficial"]["id"] != esperado
+
+
+class PortaGravadora(PortaFalsa):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.consultas: list[tuple] = []
+
+    def classificacao(self, cclasstrib, data):
+        self.consultas.append(("classificacao", cclasstrib, data))
+        return super().classificacao(cclasstrib, data)
+
+    def nome_municipio(self, uf, codigo):
+        self.consultas.append(("municipio", uf, codigo))
+        return super().nome_municipio(uf, codigo)
+
+
+def test_classificacao_e_municipio_sao_consultados_com_data_e_uf(pacote):
+    porta = PortaGravadora(RESP_BEM)
+    simular(VENDA_BEM, pacote, porta, agora=AGORA)
+    assert ("classificacao", "000001", date(2026, 12, 2)) in porta.consultas
+    assert ("municipio", "GO", 5201108) in porta.consultas
+
+
+def test_sem_data_a_classificacao_nao_e_consultada(pacote):
+    porta = PortaGravadora(RESP_BEM)
+    simular(replace(VENDA_BEM, data=None), pacote, porta, agora=AGORA)
+    assert not [c for c in porta.consultas if c[0] == "classificacao"]
+
+
+def test_recibo_traz_todos_os_campos_de_cada_tributo(pacote):
+    cbs = simular(SERVICO_EDUCACAO, pacote, PortaFalsa(RESP_EDUCACAO), agora=AGORA)["resultado"]["tributos"]["CBS"]
+    assert {k: cbs[k] for k in ("base", "aliquota", "reducao", "aliquota_efetiva", "valor")} == {
+        "base": "1200.00", "aliquota": "0.90", "reducao": "60.00", "aliquota_efetiva": "0.36", "valor": "4.32"}
+    assert simular(VENDA_BEM, pacote, PortaFalsa(RESP_BEM), agora=AGORA)["resultado"]["tributos"]["IBS estadual"]["reducao"] is None
+
+
+def test_resposta_sem_memoria_de_calculo_vira_memoria_vazia():
+    resposta = copy.deepcopy(RESP_BEM)
+    resposta["objetos"][0]["tribCalc"]["IBSCBS"].pop("memoriaCalculo", None)
+    assert all(t.memoria == "" for t in interpretar(resposta).tributos.values())
+
+
+def test_erro_de_entrada_nao_tem_total(pacote):
+    recibo = simular(VENDA_BEM, pacote, PortaFalsa(contrato("calculo-2026-item-inconsistente")["resposta"]), agora=AGORA)
+    assert recibo["resultado"]["total"] is None
+
+
+def test_descricao_e_documento_vao_e_voltam_do_json():
+    op = replace(VENDA_BEM, descricao="Notebook", documento="nfe")
+    assert operacao_de_dict(operacao_para_dict(op)) == op
+
+
+def test_comparar_mostra_os_valores_de_cada_lado(pacote):
+    a = simular(VENDA_BEM, pacote, PortaFalsa(RESP_BEM), agora=AGORA)
+    b = simular(replace(VENDA_BEM, valor=Decimal("2000.00")), pacote, PortaFalsa(RESP_BEM), agora=AGORA)
+    assert comparar(a, b)["entrada"] == [{"campo": "valor", "a": "1000.00", "b": "2000.00"}]
+
+
+def test_comparar_lista_os_tributos_mesmo_quando_so_um_lado_tem_resultado(pacote):
+    sem = simular(replace(VENDA_BEM, ncm=None), pacote, PortaFalsa(RESP_BEM), agora=AGORA)
+    com = simular(VENDA_BEM, pacote, PortaFalsa(RESP_BEM), agora=AGORA)
+    for diff in (comparar(sem, com), comparar(com, sem)):
+        assert [d["tributo"] for d in diff["tributos"]] == ["CBS", "IBS estadual", "IBS municipal"]

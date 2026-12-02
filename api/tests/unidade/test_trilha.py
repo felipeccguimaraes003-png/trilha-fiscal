@@ -385,3 +385,115 @@ def test_na_tabela_oficial_todo_cclasstrib_comeca_pelo_seu_cst():
     pares = [(g["codigo"], c["codigo"]) for g in grupos for c in g["classificacoesTributarias"]]
     assert len(pares) > 100
     assert all(cclasstrib[:3] == cst for cst, cclasstrib in pares)
+
+
+# --- limites e mensagens (lacunas apontadas pelos testes de mutação) --------------------------------
+
+
+def test_primeiro_dia_da_reforma_ja_tem_ibs_e_cbs(pacote):
+    a = avaliar(replace(VENDA_BEM, data=date(2026, 1, 1)), pacote, CLASS_000001)
+    assert a.pronta
+    assert a.tipo_resultado == "oficial"
+
+
+def test_primeiro_dia_da_reforma_nao_aceita_aliquota_informada(pacote):
+    op = replace(VENDA_BEM, data=date(2026, 1, 1), aliquotas=AliquotasInformadas(Decimal("0.9"), Decimal("0.1"), Decimal("0")))
+    impedimento = next(i for i in avaliar(op, pacote, CLASS_000001).impedimentos if i.codigo == "aliquota-em-2026")
+    assert impedimento.fontes == ["lc214", "calc-rr"]
+
+
+def test_primeiro_dia_de_2027_ja_pede_as_aliquotas(pacote):
+    a = avaliar(replace(VENDA_BEM, data=date(2027, 1, 1)), pacote, CLASS_000001)
+    assert campos(a) == {"aliquotas"}
+    assert a.tipo_resultado == "simulacao"
+
+
+@pytest.mark.parametrize("cbs", [Decimal("0"), Decimal("100")])
+def test_aliquota_informada_nos_limites_0_e_100_e_aceita(pacote, cbs):
+    op = replace(VENDA_BEM, data=date(2027, 3, 10), aliquotas=AliquotasInformadas(cbs, Decimal("0.05"), Decimal("0.05")))
+    assert avaliar(op, pacote, CLASS_000001).pronta
+
+
+def test_valor_de_centavos_e_aceito(pacote):
+    assert avaliar(replace(VENDA_BEM, valor=Decimal("0.50")), pacote, CLASS_000001).pronta
+
+
+@pytest.mark.parametrize(("municipio", "aceito"), [(999_999, False), (1_000_000, True), (9_999_999, True), (10_000_000, False)])
+def test_codigo_de_municipio_tem_exatamente_7_digitos(pacote, municipio, aceito):
+    a = avaliar(replace(VENDA_BEM, destino=Local(uf="GO", municipio=municipio)), pacote, CLASS_000001)
+    assert ("destino.municipio" not in campos(a)) is aceito
+
+
+@pytest.mark.parametrize("destino", [Local(uf=None, municipio=5201108), Local(uf="GO", municipio=None)])
+def test_local_incompleto_nao_conclui_o_local_da_operacao(pacote, destino):
+    a = avaliar(replace(VENDA_BEM, destino=destino), pacote, CLASS_000001)
+    assert a.local_operacao is None
+
+
+def test_local_concluido_traz_texto_dispositivo_e_fonte(pacote):
+    lo = avaliar(VENDA_BEM, pacote, CLASS_000001).local_operacao
+    assert lo.texto == pacote.regra_local("bem-nao-presencial")["texto"]
+    assert (lo.dispositivo, lo.fonte) == ("art. 11, I e § 1º, I", "lc214")
+
+
+def test_perguntas_de_escolha_trazem_as_opcoes_que_a_interface_mostra(pacote):
+    def opcoes(op, classificacao=None):
+        return {p.campo: [o["valor"] for o in p.opcoes] for p in avaliar(op, pacote, classificacao).perguntas}
+
+    inicio = opcoes(Operacao(data=date(2026, 12, 2)))
+    assert inicio["regime"] == ["regular", "simples-nacional"]
+    assert inicio["natureza"] == ["bem", "servico"]
+    bem = opcoes(replace(VENDA_BEM, destinatario=None, presencial=None), CLASS_000001)
+    assert bem["destinatario"] == ["contribuinte", "consumidor-final"]
+    assert bem["presencial"] == ["true", "false"]
+    servico = opcoes(replace(SERVICO_EDUCACAO, categoria_servico=None), CLASS_200028)
+    assert servico["categoria_servico"] == [c.value for c in CategoriaServico]
+    documento = opcoes(replace(VENDA_BEM, documento="xpto"), CLASS_000001)
+    assert documento["documento"] == [d["id"] for d in pacote.documentos]
+
+
+OPERACOES_COM_PERGUNTAS = [
+    Operacao(),
+    replace(VENDA_BEM, ncm=None, destinatario=None, presencial=None),
+    replace(VENDA_BEM, destino=Local()),
+    replace(SERVICO_EDUCACAO, nbs=None, categoria_servico=None),
+    replace(SERVICO_EDUCACAO, situacao_local=None),
+    replace(VENDA_BEM, data=date(2027, 3, 10)),
+    replace(VENDA_BEM, documento="xpto"),
+]
+
+
+@pytest.mark.parametrize("op", OPERACOES_COM_PERGUNTAS)
+def test_toda_pergunta_tem_texto_e_motivo(pacote, op):
+    a = avaliar(op, pacote, CLASS_200028 if op.natureza is Natureza.SERVICO else CLASS_000001)
+    assert a.perguntas
+    for p in a.perguntas:
+        assert p.texto.endswith("?"), p
+        assert len(p.motivo) > 20, p
+
+
+@pytest.mark.parametrize(("op", "classificacao", "codigo"), [
+    (replace(VENDA_BEM, data=date(2025, 12, 31)), CLASS_000001, "antes-da-reforma"),
+    (replace(VENDA_BEM, cclasstrib="999999"), None, "classificacao-inexistente"),
+    (replace(VENDA_BEM, cst="200"), CLASS_000001, "cst-classificacao"),
+    (replace(VENDA_BEM, cst="200", cclasstrib="200028"), CLASS_200028, "classificacao-natureza"),
+    (replace(VENDA_BEM, documento="mdfe"), CLASS_000001, "documento-fora-escopo"),
+])
+def test_todo_impedimento_explica_e_cita_fontes_do_pacote(pacote, op, classificacao, codigo):
+    impedimento = next(i for i in avaliar(op, pacote, classificacao).impedimentos if i.codigo == codigo)
+    assert len(impedimento.texto) > 20
+    assert impedimento.fontes
+    assert set(impedimento.fontes) <= {f["id"] for f in pacote.fontes}
+
+
+def test_classificacao_de_natureza_errada_diz_o_que_a_operacao_pede(pacote):
+    bem = avaliar(replace(VENDA_BEM, cst="200", cclasstrib="200028"), pacote, CLASS_200028)
+    servico = avaliar(SERVICO_EDUCACAO, pacote, {**CLASS_000001, "nomenclatura": "NCM"})
+    assert "pede NCM (mercadoria)" in next(i.texto for i in bem.impedimentos if i.codigo == "classificacao-natureza")
+    assert "pede NBS (serviço)" in next(i.texto for i in servico.impedimentos if i.codigo == "classificacao-natureza")
+
+
+def test_documento_sugerido_explica_o_motivo(pacote):
+    sugestao = avaliar(VENDA_BEM, pacote, CLASS_000001).documentos_sugeridos[0]
+    assert sugestao.documento == "nfe"
+    assert len(sugestao.texto) > 20
