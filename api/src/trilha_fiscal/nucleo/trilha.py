@@ -153,7 +153,7 @@ def _valor(op: Operacao, pacote: Pacote, a: Avaliacao) -> None:
     if op.valor is None or op.valor <= 0:
         base = pacote.regras["base"]
         a.perguntas.append(Pergunta("valor", "Qual é o valor da operação?",
-                                    f"{base['texto']} (LC 214, {base['dispositivo'].replace('§ 2º', '').strip()}; base: {base['dispositivo']})"))
+                                    f"{base['texto']} (LC 214, {base['dispositivo']})"))
 
 
 def _classificacao(op: Operacao, classificacao: dict[str, Any] | None, a: Avaliacao) -> None:
