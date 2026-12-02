@@ -357,3 +357,25 @@ def test_comparar_lista_os_tributos_mesmo_quando_so_um_lado_tem_resultado(pacote
     com = simular(VENDA_BEM, pacote, PortaFalsa(RESP_BEM), agora=AGORA)
     for diff in (comparar(sem, com), comparar(com, sem)):
         assert [d["tributo"] for d in diff["tributos"]] == ["CBS", "IBS estadual", "IBS municipal"]
+
+
+def test_visao_tecnica_mostra_os_numeros_de_cada_etapa_e_do_xml(pacote):
+    explicacao = simular(SERVICO_EDUCACAO, pacote, PortaFalsa(RESP_EDUCACAO), agora=AGORA)["explicacao"]
+    etapas = {e["passo"]: e["resultado"] for e in explicacao["tecnico"]["etapas"]}
+    assert etapas["Base de cálculo"] == "1200.00"
+    assert (etapas["Alíquota da CBS"], etapas["Alíquota efetiva da CBS"], etapas["Valor da CBS"]) == ("0.90", "0.36", "4.32")
+    assert explicacao["tecnico"]["campos_xml"] == [
+        {"tag": "IBSCBS/CST", "valor": "200"}, {"tag": "IBSCBS/cClassTrib", "valor": "200028"},
+        {"tag": "gIBSCBS/vBC", "valor": "1200.00"},
+        {"tag": "gCBS/pCBS", "valor": "0.90"}, {"tag": "gCBS/vCBS", "valor": "4.32"},
+        {"tag": "gIBSUF/pIBSUF", "valor": "0.10"}, {"tag": "gIBSUF/vIBSUF", "valor": "0.48"},
+        {"tag": "gIBSMun/pIBSMun", "valor": "0.00"}, {"tag": "gIBSMun/vIBSMun", "valor": "0.00"},
+    ]
+    negocio = explicacao["negocio"]
+    assert (negocio["total"], negocio["base"]) == ("4.80", "1200.00")
+    assert negocio["rotulo"] == "Resultado do componente oficial da Receita Federal"
+
+
+def test_servico_explica_que_a_situacao_escolhida_define_o_local(pacote):
+    sensibilidade = simular(SERVICO_EDUCACAO, pacote, PortaFalsa(RESP_EDUCACAO), agora=AGORA)["explicacao"]["sensibilidade"]
+    assert "situacao_local" in {s["parametro"] for s in sensibilidade}
