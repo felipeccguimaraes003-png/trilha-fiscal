@@ -322,6 +322,20 @@ def test_escolher_documento_diferente_do_usual_gera_aviso_e_nao_bloqueia(pacote)
     assert a.pronta
 
 
+def test_sem_data_sugere_o_documento_mas_nao_afirma_cobertura(pacote):
+    a = avaliar(replace(VENDA_BEM, data=None), pacote, CLASS_000001)
+    assert a.documento == "nfe"
+    assert a.cobertura_documento == {}
+    assert a.documentos_sugeridos[0].cobertura == {}
+    assert "data" in campos(a)
+
+
+def test_documento_escolhido_antes_da_natureza_nao_gera_aviso(pacote):
+    a = avaliar(Operacao(documento="nfse"), pacote, None)
+    assert a.documento == "nfse"
+    assert a.avisos == []
+
+
 def test_cobertura_do_documento_considera_a_localidade(pacote):
     op = replace(SERVICO_EDUCACAO)
     a = avaliar(op, pacote, CLASS_200028)
@@ -360,3 +374,14 @@ def test_a_partir_de_2027_com_aliquota_informada_fica_pronta_como_simulacao(paco
 def test_aliquota_informada_fora_de_0_a_100_e_perguntada(pacote, cbs):
     op = replace(VENDA_BEM, data=date(2027, 3, 10), aliquotas=AliquotasInformadas(cbs, Decimal("0.05"), Decimal("0.05")))
     assert campos(avaliar(op, pacote, CLASS_000001)) == {"aliquotas"}
+
+
+# --- evidência para a regra do CST ------------------------------------------------------------------
+
+
+def test_na_tabela_oficial_todo_cclasstrib_comeca_pelo_seu_cst():
+    """A Trilha usa os três primeiros dígitos da cClassTrib como CST. Esta é a prova, na tabela oficial gravada."""
+    grupos = contrato("situacoes-cbs-ibs")["resposta"]
+    pares = [(g["codigo"], c["codigo"]) for g in grupos for c in g["classificacoesTributarias"]]
+    assert len(pares) > 100
+    assert all(cclasstrib[:3] == cst for cst, cclasstrib in pares)
