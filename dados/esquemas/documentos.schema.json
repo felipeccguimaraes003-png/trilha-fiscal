@@ -12,7 +12,7 @@
         "properties": {
           "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
           "nome": {"type": "string"}, "titulo": {"type": "string"},
-          "modelo": {"type": "string", "pattern": "^\d{2}$"},
+          "modelo": {"type": "string", "pattern": "^[0-9]{2}$"},
           "codigo_oficial": {"type": ["string", "null"]},
           "sigla_classificacao": {"type": ["string", "null"]},
           "grupo": {"enum": ["mercadorias", "servicos", "transportes", "faturas"]},
