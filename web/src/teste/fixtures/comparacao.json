@@ -1,0 +1,34 @@
+{
+ "entrada": [
+  {
+   "campo": "valor",
+   "a": "1200.00",
+   "b": "1500.00"
+  }
+ ],
+ "tributos": [
+  {
+   "tributo": "CBS",
+   "a": "4.32",
+   "b": "5.40",
+   "diferenca": "1.08"
+  },
+  {
+   "tributo": "IBS estadual",
+   "a": "0.48",
+   "b": "0.60",
+   "diferenca": "0.12"
+  },
+  {
+   "tributo": "IBS municipal",
+   "a": "0.00",
+   "b": "0.00",
+   "diferenca": "0.00"
+  }
+ ],
+ "total": {
+  "a": "4.80",
+  "b": "6.00",
+  "diferenca": "1.20"
+ }
+}
