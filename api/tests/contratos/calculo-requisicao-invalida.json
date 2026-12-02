@@ -1,0 +1,47 @@
+{
+  "gravado_em": "2026-12-02T19:36:53+00:00",
+  "calculadora": {
+    "versaoApp": "1.7.3",
+    "versaoDb": "V0074"
+  },
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/observabilidade/regime-geral",
+    "corpo": {
+      "id": "contrato-invalido"
+    }
+  },
+  "status": 422,
+  "cabecalhos": {},
+  "resposta": {
+    "detail": "O cálculo contém 3 erro(s).",
+    "instance": "/api/calculadora/observabilidade/regime-geral",
+    "status": 422,
+    "title": "Erros no processamento do cálculo",
+    "type": "about:blank",
+    "timestamp": "2026-12-02T19:36:53.392670640Z",
+    "errors": [
+      {
+        "type": "http://localhost/calculadora/observabilidade/erros?codigo=VAL-001",
+        "title": "Campo obrigatório não informado",
+        "code": "VAL-001",
+        "pointer": "#/versao",
+        "detail": "Campo 'versao' must not be null"
+      },
+      {
+        "type": "http://localhost/calculadora/observabilidade/erros?codigo=VAL-003",
+        "title": "Lista ou campo não pode estar vazio",
+        "code": "VAL-003",
+        "pointer": "#/itens",
+        "detail": "Campo 'itens' must not be empty"
+      },
+      {
+        "type": "http://localhost/calculadora/observabilidade/erros?codigo=VAL-001",
+        "title": "Campo obrigatório não informado",
+        "code": "VAL-001",
+        "pointer": "#/municipio",
+        "detail": "Campo 'municipio' must not be null"
+      }
+    ]
+  }
+}

@@ -39,6 +39,8 @@ CASOS: list[tuple[str, str, str, object]] = [
     ("classificacoes-cbs-ibs", "GET", "/dados-abertos/classificacoes-tributarias/cbs-ibs?data=2026-12-02", None),
     ("classtrib-000001", "GET", "/dados-abertos/classificacoes-tributarias/cbs-ibs/class-trib/000001?data=2026-12-02", None),
     ("classtrib-200028", "GET", "/dados-abertos/classificacoes-tributarias/cbs-ibs/class-trib/200028?data=2026-12-02", None),
+    ("classtrib-999999", "GET", "/dados-abertos/classificacoes-tributarias/cbs-ibs/class-trib/999999?data=2026-12-02", None),
+    ("calculo-requisicao-invalida", "POST", "/observabilidade/regime-geral", {"id": "contrato-invalido"}),
     ("dfe-grupos", "GET", "/dados-abertos/dfe/grupos", None),
     ("xml-tipos-geracao", "GET", "/xml/generate", None),
     ("xml-tipos-validacao", "GET", "/xml/validate", None),
