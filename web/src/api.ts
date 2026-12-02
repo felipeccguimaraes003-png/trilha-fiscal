@@ -1,4 +1,12 @@
-import type { Avaliacao, Classificacao, DadosPacote, LinhaMatriz, Operacao, Recibo, Saude } from './tipos';
+import type { Avaliacao, Classificacao, DadosPacote, Diferencas, Documento, LinhaMatriz, Municipio, Operacao, Recibo, Saude } from './tipos';
+
+// Listas que não mudam durante a sessão (UFs e municípios) são buscadas uma vez só.
+const cache = new Map<string, Promise<unknown>>();
+function memo<T>(chave: string, buscar: () => Promise<T>): Promise<T> {
+  if (!cache.has(chave)) cache.set(chave, buscar().catch((erro) => { cache.delete(chave); throw erro; }));
+  return cache.get(chave) as Promise<T>;
+}
+export const limparCache = () => cache.clear();
 
 export class ErroApi extends Error {
   constructor(public status: number, mensagem: string) {
@@ -33,14 +41,16 @@ export const api = {
     chamar<{ data: string; matriz: LinhaMatriz[] }>(
       `/api/cobertura?${new URLSearchParams({ ...(uf && { uf }), ...(municipio && { municipio }), ...(data && { data }) })}`,
     ),
-  ufs: () => chamar<{ codigo: number; nome: string; sigla: string }[]>('/api/localidades/ufs'),
-  municipios: (uf: string) => chamar<{ codigo: number; nome: string }[]>(`/api/localidades/municipios?uf=${uf}`),
+  documentos: () => chamar<Documento[]>('/api/documentos'),
+  ufs: () => memo('ufs', () => chamar<{ codigo: number; nome: string; sigla: string }[]>('/api/localidades/ufs')),
+  municipios: (uf: string) => memo(`mun-${uf}`, () => chamar<Municipio[]>(`/api/localidades/municipios?uf=${encodeURIComponent(uf)}`)),
   classificacoes: (data: string, documento: string, q: string) =>
     chamar<Classificacao[]>(
       `/api/classificacoes?${new URLSearchParams({ ...(data && { data }), ...(documento && { documento }), ...(q && { q }) })}`,
     ),
   avaliar: (op: Operacao) => post<Avaliacao>('/api/trilha/avaliar', op),
   simular: (op: Operacao) => post<Recibo>('/api/simulacoes', op),
+  comparar: (a: Operacao, b: Operacao) => post<{ a: Recibo; b: Recibo; diferencas: Diferencas }>('/api/simulacoes/comparar', { a, b }),
   reproduzir: (recibo: Recibo) =>
     post<{ mesmas_versoes: boolean; mesmo_resultado: boolean; aviso: string | null; hash_original: string; hash_novo: string }>(
       '/api/simulacoes/reproduzir',
@@ -48,8 +58,8 @@ export const api = {
     ),
   grupoXml: (requisicao_oficial: Record<string, unknown>, tipo: string) =>
     post<{ xml: string; valido: boolean; erro: string | null; versao_nt: string }>('/api/documento/grupo-xml', { requisicao_oficial, tipo }),
-  validarXml: async (xml: string, tipo: string, subtipo: 'grupo' | 'nota') =>
-    chamar<{ valido: boolean; erro: string | null }>(`/api/documento/validar-xml?tipo=${tipo}&subtipo=${subtipo}`, {
+  validarXml: (xml: string, tipo: string, subtipo: 'grupo' | 'nota') =>
+    chamar<{ valido: boolean; erro: string | null }>(`/api/documento/validar-xml?${new URLSearchParams({ tipo, subtipo })}`, {
       method: 'POST',
       body: xml,
       headers: { 'Content-Type': 'application/xml' },

@@ -127,6 +127,7 @@ export interface Fonte {
   verificacao: 'lida' | 'executada' | 'localizada';
   observacao?: string;
   versao?: string;
+  url_canonica?: string;
 }
 
 export interface DadosPacote {
@@ -162,4 +163,23 @@ export interface Saude {
   calculadora_no_ar: boolean;
   calculadora?: { versaoApp: string; versaoDb: string; dataVersaoDb: string };
   mensagem?: string;
+}
+
+export interface Documento {
+  id: string;
+  nome: string;
+  titulo: string;
+  modelo: string;
+  codigo_oficial: string | null;
+}
+
+export interface Municipio {
+  codigo: number;
+  nome: string;
+}
+
+export interface Diferencas {
+  entrada: { campo: string; a: unknown; b: unknown }[];
+  tributos: { tributo: string; a: string | null; b: string | null; diferenca: string | null }[];
+  total: { a: string | null; b: string | null; diferenca: string | null };
 }
