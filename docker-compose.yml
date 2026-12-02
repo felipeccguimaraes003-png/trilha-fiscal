@@ -1,0 +1,21 @@
+# docker compose up --build  →  http://localhost:8080
+# A calculadora oficial roda só na rede interna; a porta 8089 fica exposta para os testes ao vivo (pytest -m oficial).
+services:
+  calculadora-oficial:
+    build: ./infra/calculadora-oficial
+    image: trilha-fiscal/calculadora-oficial:1.7.3
+    ports:
+      - "127.0.0.1:8089:8080"
+    restart: unless-stopped
+
+  api:
+    build: .
+    image: trilha-fiscal/api:0.1.0
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      TRILHA_OFICIAL_URL: http://calculadora-oficial:8080/api/calculadora
+    depends_on:
+      calculadora-oficial:
+        condition: service_healthy
+    restart: unless-stopped
