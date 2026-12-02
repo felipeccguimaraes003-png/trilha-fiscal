@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nucleo-e-api:
+    name: Núcleo e API (pytest, 100% de linhas e ramos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e "api[teste]"
+      - name: Testes de unidade, propriedade e contrato
+        working-directory: api
+        run: python -m pytest --cov=trilha_fiscal --cov-branch --cov-report=term-missing --cov-fail-under=100
+      - name: Integridade do pacote de dados (checksum e esquemas)
+        run: python -c "from pathlib import Path; from trilha_fiscal.nucleo.pacote import carregar_pacote; print(carregar_pacote(Path('dados')).resumo())"
+
+  interface:
+    name: Interface (tipos, testes, acessibilidade, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run test:cobertura
+      - run: npm run build
+
+  componente-oficial:
+    name: Contra a calculadora oficial (docker compose)
+    runs-on: ubuntu-latest
+    needs: nucleo-e-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e "api[teste]"
+      - name: Subir calculadora oficial e API
+        run: docker compose up --build -d --wait --wait-timeout 600
+      - name: Regressão dos contratos e teste diferencial
+        working-directory: api
+        env:
+          TRILHA_OFICIAL_URL: http://localhost:8089/api/calculadora
+        run: python -m pytest -m oficial
+      - name: Fumaça da interface servida pela API
+        run: curl -fsS http://localhost:8080/ | grep -q "Trilha Fiscal" && curl -fsS http://localhost:8080/api/saude
+      - if: always()
+        run: docker compose logs --no-color | tail -200
