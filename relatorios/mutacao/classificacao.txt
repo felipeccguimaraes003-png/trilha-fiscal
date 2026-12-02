@@ -1,0 +1,84 @@
+conferencia  logica      5
+conferencia  texto       18
+explicacao   texto       83
+pacote       logica      14
+pacote       texto       16
+pacote       texto-none  2
+simulacao    logica      3
+simulacao    texto       28
+trilha       logica      2
+trilha       texto       109
+trilha       texto-none  2
+
+trilha_fiscal.nucleo.trilha.x__situacao_servico__mutmut_8
+  - []))
+  + None))
+trilha_fiscal.nucleo.trilha.x__local__mutmut_40
+  - faltando = False
+  + faltando = None
+trilha_fiscal.nucleo.pacote.x__canonico__mutmut_3
+  - return json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+  + return json.dumps(doc, ensure_ascii=None, sort_keys=True, separators=(",", ":")).encode("utf-8")
+trilha_fiscal.nucleo.pacote.x_selar_pacote__mutmut_22
+  - (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+  + (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding=None)
+trilha_fiscal.nucleo.pacote.x_selar_pacote__mutmut_24
+  - (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+  + (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", )
+trilha_fiscal.nucleo.pacote.x_selar_pacote__mutmut_30
+  - (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+  + (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=None, indent=2) + "\n", encoding="utf-8")
+trilha_fiscal.nucleo.pacote.x_selar_pacote__mutmut_31
+  - (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+  + (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=None) + "\n", encoding="utf-8")
+trilha_fiscal.nucleo.pacote.x_selar_pacote__mutmut_33
+  - (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+  + (diretorio / "manifesto.json").write_text(json.dumps(manifesto, indent=2) + "\n", encoding="utf-8")
+trilha_fiscal.nucleo.pacote.x_selar_pacote__mutmut_34
+  - (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+  + (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, ) + "\n", encoding="utf-8")
+trilha_fiscal.nucleo.pacote.x_selar_pacote__mutmut_35
+  - (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+  + (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
+trilha_fiscal.nucleo.pacote.x_selar_pacote__mutmut_36
+  - (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+  + (diretorio / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=3) + "\n", encoding="utf-8")
+trilha_fiscal.nucleo.pacote.xǁPacoteǁ__init____mutmut_28
+  - self.legenda_status: dict[str, str] = cobertura["status"]
+  + self.legenda_status: dict[str, str] = None
+trilha_fiscal.nucleo.pacote.xǁPacoteǁregra_local__mutmut_2
+  - raise KeyError(f"regra de local desconhecida: {id_regra}")
+  + raise KeyError(None)
+trilha_fiscal.nucleo.pacote.xǁPacoteǁcobertura__mutmut_47
+  - ("geral", lambda l: l["uf"] == "*" and l["municipio"] == "*"),
+  + ("geral", lambda l: l["uf"] == "*" or l["municipio"] == "*"),
+trilha_fiscal.nucleo.pacote.x_carregar_pacote__mutmut_26
+  - erros = sorted(Draft202012Validator(_ler(diretorio / meta["esquema"])).iter_errors(doc), key=str)
+  + erros = sorted(Draft202012Validator(_ler(diretorio / meta["esquema"])).iter_errors(doc), key=None)
+trilha_fiscal.nucleo.pacote.x_carregar_pacote__mutmut_28
+  - erros = sorted(Draft202012Validator(_ler(diretorio / meta["esquema"])).iter_errors(doc), key=str)
+  + erros = sorted(Draft202012Validator(_ler(diretorio / meta["esquema"])).iter_errors(doc), )
+trilha_fiscal.nucleo.simulacao.x__canonico__mutmut_3
+  - return json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+  + return json.dumps(doc, ensure_ascii=None, sort_keys=True, separators=(",", ":")).encode("utf-8")
+trilha_fiscal.nucleo.simulacao.x_interpretar__mutmut_41
+  - nome, Decimal(g["vBC"]), Decimal(parte[chave_p]),
+  + None, Decimal(g["vBC"]), Decimal(parte[chave_p]),
+trilha_fiscal.nucleo.simulacao.x_interpretar__mutmut_85
+  - total = sum((t.valor for t in tributos.values()), Decimal(0)) if tributos else None
+  + total = sum((t.valor for t in tributos.values()), ) if tributos else None
+trilha_fiscal.nucleo.conferencia.x_aliquota_efetiva__mutmut_2
+  - return (nominal * (1 - reducao_percentual / 100)).quantize(QUATRO_CASAS, rounding=ROUND_HALF_EVEN)
+  + return (nominal * (1 - reducao_percentual / 100)).quantize(QUATRO_CASAS, rounding=None)
+trilha_fiscal.nucleo.conferencia.x_aliquota_efetiva__mutmut_4
+  - return (nominal * (1 - reducao_percentual / 100)).quantize(QUATRO_CASAS, rounding=ROUND_HALF_EVEN)
+  + return (nominal * (1 - reducao_percentual / 100)).quantize(QUATRO_CASAS, )
+trilha_fiscal.nucleo.conferencia.x_valor_tributo__mutmut_2
+  - return (base * aliquota_percentual / 100).quantize(DUAS_CASAS, rounding=ROUND_HALF_EVEN)
+  + return (base * aliquota_percentual / 100).quantize(DUAS_CASAS, rounding=None)
+trilha_fiscal.nucleo.conferencia.x_valor_tributo__mutmut_4
+  - return (base * aliquota_percentual / 100).quantize(DUAS_CASAS, rounding=ROUND_HALF_EVEN)
+  + return (base * aliquota_percentual / 100).quantize(DUAS_CASAS, )
+trilha_fiscal.nucleo.conferencia.x_conferir_resposta__mutmut_48
+  - return sum((Decimal(caminho(g)) for _, g in grupos), Decimal(0))
+  + return sum((Decimal(caminho(g)) for _, g in grupos), )
