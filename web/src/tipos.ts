@@ -26,6 +26,15 @@ export interface Operacao {
   prestacao: Local;
   documento: string | null;
   aliquotas: { cbs: string; ibs_uf: string; ibs_mun: string } | null;
+  tributos_atuais: TributosAtuais | null;
+}
+
+/** ICMS, ISS, PIS e Cofins destacados: na transição saem da base do IBS e da CBS. */
+export interface TributosAtuais {
+  icms: string;
+  pis: string;
+  cofins: string;
+  iss: string;
 }
 
 export interface Pergunta {
@@ -86,6 +95,8 @@ export interface Recibo {
   avaliacao: Avaliacao;
   requisicao_oficial: Record<string, unknown> | null;
   resposta_oficial: Record<string, unknown> | null;
+  requisicao_base?: Record<string, unknown> | null;
+  resposta_base?: Record<string, unknown> | null;
   resultado: {
     estado: string;
     origem: string;

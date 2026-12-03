@@ -1,8 +1,8 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../api';
 import { digitos } from '../formato';
 import { valorDigitado } from '../lib/operacao';
-import type { Classificacao, Municipio, Operacao, Pergunta } from '../tipos';
+import type { Classificacao, Municipio, Operacao, Pergunta, TributosAtuais } from '../tipos';
 
 interface Props {
   pergunta: Pergunta;
@@ -12,28 +12,53 @@ interface Props {
   onResponder: (campo: string, valor: string) => void;
   onAliquotas: (a: { cbs: string; ibs_uf: string; ibs_mun: string }) => void;
   onMunicipios: (lista: Municipio[]) => void;
+  onTributos?: (t: TributosAtuais) => void;
+  /** Quantas respostas já foram dadas (só para desenhar o progresso). */
+  progresso?: number;
+  /** Leva o foco (e a tela) para esta pergunta ao aparecer: só depois de uma ação da pessoa, nunca ao abrir a página. */
+  focar?: boolean;
 }
 
 /** Mostra uma pergunta por vez, com o motivo dela e a resposta adequada ao campo. */
 export default function PerguntaAtual(props: Props) {
-  const { pergunta, restantes } = props;
+  const { pergunta, restantes, progresso = 0, focar = false } = props;
   const id = useId();
+  const titulo = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!focar || !titulo.current) return;
+    titulo.current.focus({ preventScroll: true });
+    titulo.current.closest('section')?.scrollIntoView({ block: 'nearest' });
+  }, [focar]);
+  const feitos = Math.min(progresso, 12);
+  const faltam = Math.min(restantes, 12);
   return (
     <section className="cartao pergunta" aria-labelledby={id}>
-      <p className="passo">
-        Próxima pergunta{restantes > 0 ? ` · depois desta, mais ${restantes}` : ' · é a última'}
-      </p>
-      <h3 id={id}>{pergunta.texto}</h3>
+      <div className="progresso">
+        {Array.from({ length: feitos }, (_, i) => (
+          <span key={`f${i}`} className="marco feito" aria-hidden="true" />
+        ))}
+        <span className="marco agora" aria-hidden="true" />
+        {Array.from({ length: faltam }, (_, i) => (
+          <span key={`r${i}`} className="marco" aria-hidden="true" />
+        ))}
+        <p className="passo rotulo">
+          Próxima pergunta{restantes > 0 ? ` · depois desta, mais ${restantes}` : ' · é a última'}
+        </p>
+      </div>
+      <h3 id={id} ref={titulo} tabIndex={-1}>
+        {pergunta.texto}
+      </h3>
       <p className="motivo">
-        <strong>Por que a Trilha pergunta:</strong> {pergunta.motivo}
+        <strong className="rotulo">Por que a Trilha pergunta:</strong> <span>{pergunta.motivo}</span>
       </p>
       <Resposta {...props} rotuloId={id} />
     </section>
   );
 }
 
-function Resposta({ pergunta, op, documento, onResponder, onAliquotas, onMunicipios, rotuloId }: Props & { rotuloId: string }) {
+function Resposta({ pergunta, op, documento, onResponder, onAliquotas, onMunicipios, onTributos, rotuloId }: Props & { rotuloId: string }) {
   const { campo, opcoes } = pergunta;
+  if (campo === 'tributos_atuais') return <TributosDestacados campos={opcoes} onOk={(t) => onTributos?.(t)} />;
   if (opcoes.length) {
     return (
       <div className="opcoes" role="group" aria-labelledby={rotuloId}>
@@ -261,6 +286,57 @@ function Aliquotas({ onOk }: { onOk: (a: { cbs: string; ibs_uf: string; ibs_mun:
       <p className="dica">O IBS de 0,05% + 0,05% vem do art. 344 da LC 214. A CBS depende da alíquota de referência (art. 347), que você informa.</p>
       {erro && <p className="erro-campo">{erro}</p>}
       <button type="submit">Responder</button>
+    </form>
+  );
+}
+
+/** ICMS (ou ISS), PIS e Cofins destacados. Começa em zero; "Não há" responde tudo zero de uma vez. */
+function TributosDestacados({ campos, onOk }: { campos: Pergunta['opcoes']; onOk: (t: TributosAtuais) => void }) {
+  const [valores, setValores] = useState<Record<string, string>>(() => Object.fromEntries(campos.map((c) => [c.valor, '0,00'])));
+  const [erro, setErro] = useState<string | null>(null);
+  const idErro = useId();
+  const zero: TributosAtuais = { icms: '0', pis: '0', cofins: '0', iss: '0' };
+  const enviar = (e: React.FormEvent) => {
+    e.preventDefault();
+    const convertidos: Record<string, string> = {};
+    for (const c of campos) {
+      const texto = (valores[c.valor] ?? '').trim();
+      const v = /^0+([,.]0*)?$/.test(texto) || texto === '' ? '0' : valorDigitado(texto);
+      if (v === null) return setErro(`Valor de ${c.rotulo} inválido. Use 0,00 se não houver.`);
+      convertidos[c.valor] = v;
+    }
+    setErro(null);
+    onOk({ ...zero, ...convertidos });
+  };
+  return (
+    <form onSubmit={enviar} noValidate>
+      <div className="linha">
+        {campos.map((c) => (
+          <label key={c.valor} className="tributo">
+            {c.rotulo} (R$)
+            <input
+              inputMode="decimal"
+              value={valores[c.valor]}
+              aria-invalid={erro ? true : undefined}
+              aria-describedby={erro ? idErro : undefined}
+              onFocus={(e) => e.target.select()}
+              onChange={(e) => setValores({ ...valores, [c.valor]: e.target.value })}
+            />
+          </label>
+        ))}
+      </div>
+      <p className="dica">Estão na nota ou no pedido. A base do IBS e da CBS é calculada pelo componente oficial.</p>
+      {erro && (
+        <p id={idErro} className="erro-campo">
+          {erro}
+        </p>
+      )}
+      <div className="linha">
+        <button type="submit">Responder</button>
+        <button type="button" className="secundario" onClick={() => onOk(zero)}>
+          Não há (tudo zero)
+        </button>
+      </div>
     </form>
   );
 }

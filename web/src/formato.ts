@@ -42,6 +42,7 @@ export const operacaoVazia = (): Operacao => ({
   prestacao: { uf: null, municipio: null },
   documento: null,
   aliquotas: null,
+  tributos_atuais: null,
 });
 
 /** Só os dígitos, até o tamanho pedido (NCM 8, NBS 9, cClassTrib 6). */

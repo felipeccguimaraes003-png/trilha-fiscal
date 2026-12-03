@@ -1,6 +1,6 @@
 import { useContext, useEffect, useId, useState } from 'react';
 import { api } from '../api';
-import { FontesCitadas, Mensagem, PacoteContexto, Selo } from '../componentes/comum';
+import { FontesCitadas, Mensagem, PacoteContexto, Rolagem, Selo } from '../componentes/comum';
 import { dataBr, ROTULO_ASPECTO } from '../formato';
 import type { CelulaCobertura, LinhaMatriz, Municipio, Status } from '../tipos';
 
@@ -95,7 +95,7 @@ export default function Cobertura() {
               </span>
             ))}
           </p>
-          <div className="rolagem">
+          <Rolagem rotulo="Matriz de cobertura">
             <table className="matriz">
               <caption>
                 Cobertura em {dataBr(matriz.data)}
@@ -137,7 +137,7 @@ export default function Cobertura() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Rolagem>
           <div aria-live="polite">
             {selecionada && (
               <div className="cartao detalhe">

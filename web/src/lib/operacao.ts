@@ -8,7 +8,7 @@ const ROTULO_PAPEL: Record<Papel, string> = { origem: 'origem', destino: 'destin
 
 /** Campos que perdem o sentido quando outro muda. */
 const DEPENDENTES: Record<string, (keyof Operacao)[]> = {
-  natureza: ['ncm', 'nbs', 'categoria_servico', 'situacao_local', 'presencial', 'destinatario', 'documento'],
+  natureza: ['ncm', 'nbs', 'categoria_servico', 'situacao_local', 'presencial', 'destinatario', 'documento', 'tributos_atuais'],
   categoria_servico: ['situacao_local'],
 };
 
@@ -105,6 +105,13 @@ export function respostasDadas(op: Operacao, nomesMunicipios: Record<number, str
       rotulo: 'Alíquotas informadas',
       valor: `CBS ${pct(a.cbs)} · IBS UF ${pct(a.ibs_uf)} · IBS Mun ${pct(a.ibs_mun)}`,
     });
+  }
+  if (op.tributos_atuais) {
+    const t = op.tributos_atuais;
+    const partes = (op.natureza === 'servico' ? [['ISS', t.iss], ['PIS', t.pis], ['Cofins', t.cofins]] : [['ICMS', t.icms], ['PIS', t.pis], ['Cofins', t.cofins]])
+      .filter(([, v]) => Number(v) > 0)
+      .map(([nome, v]) => `${nome} ${brl(v)}`);
+    saida.push({ campo: 'tributos_atuais', rotulo: 'Tributos atuais destacados', valor: partes.length ? partes.join(' · ') : 'Nenhum' });
   }
   return saida;
 }

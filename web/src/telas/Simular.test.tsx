@@ -5,6 +5,7 @@ import { violacoes } from '../teste/axe';
 import avaliacaoEscola from '../teste/fixtures/avaliacao-escola.json';
 import avaliacaoInicio from '../teste/fixtures/avaliacao-inicio.json';
 import reciboEscola from '../teste/fixtures/recibo-escola.json';
+import xmlDivergente from '../teste/xml/nfe-total-divergente.xml?raw';
 import Simular from './Simular';
 
 describe('Simular', () => {
@@ -20,6 +21,35 @@ describe('Simular', () => {
 
     await waitFor(() => expect(ultima(chamadas, 'POST', '/api/trilha/avaliar')?.corpo).toMatchObject({ data: '2026-12-02' }));
     expect(screen.getByText('02/12/2026')).toBeInTheDocument();
+  });
+
+  it('foco: ao abrir não mexe; depois de responder vai para a próxima pergunta; depois de calcular vai para o resultado', async () => {
+    const depois = { ...avaliacaoInicio, perguntas: avaliacaoInicio.perguntas.slice(1) };
+    let respondeu = false;
+    apiFalsa({ 'POST /api/trilha/avaliar': (c) => ((c.corpo as { data: string | null }).data ? ((respondeu = true), depois) : avaliacaoInicio) });
+    render(<Simular onRecibo={() => undefined} />);
+    const primeira = await screen.findByRole('heading', { name: avaliacaoInicio.perguntas[0].texto });
+    expect(primeira).not.toHaveFocus();
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+
+    await userEvent.type(screen.getByLabelText('Data'), '2026-12-02');
+    await userEvent.click(screen.getByRole('button', { name: 'Responder' }));
+    const segunda = await screen.findByRole('heading', { name: depois.perguntas[0].texto });
+    expect(respondeu).toBe(true);
+    expect(segunda).toHaveFocus();
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+  });
+
+  it('o resultado recebe o foco e a tela ao ser calculado; escolher um exemplo não rouba o foco', async () => {
+    apiFalsa({ 'POST /api/trilha/avaliar': () => avaliacaoEscola, 'POST /api/simulacoes': () => reciboEscola });
+    render(<Simular onRecibo={() => undefined} />);
+    const exemplo = await screen.findByRole('button', { name: /Mensalidade escolar/ });
+    await userEvent.click(exemplo);
+    expect(exemplo).toHaveFocus();
+    await userEvent.click(await screen.findByRole('button', { name: 'Calcular com o componente oficial' }));
+    const resultado = await screen.findByRole('region', { name: reciboEscola.explicacao.negocio.manchete });
+    expect(resultado).toHaveFocus();
+    expect(Element.prototype.scrollIntoView).toHaveBeenLastCalledWith({ block: 'start' });
   });
 
   it('não deixa calcular enquanto faltam respostas', async () => {
@@ -78,7 +108,7 @@ describe('Simular', () => {
 
     await userEvent.click(screen.getByRole('tab', { name: 'Recibo' }));
     expect(screen.getByText(reciboEscola.hash)).toBeInTheDocument();
-    expect(screen.getByText(/2026.12.02-1/)).toBeInTheDocument();
+    expect(screen.getByText(reciboEscola.versoes.pacote.versao, { exact: false })).toBeInTheDocument();
   });
 
   it('as abas do resultado respondem às setas do teclado', async () => {
@@ -111,6 +141,21 @@ describe('Simular', () => {
     expect(within(linha).getByText('4.31')).toBeInTheDocument();
     expect(within(linha).getByText('✗ diverge')).toBeInTheDocument();
     expect(chamadas.length).toBe(antes);
+  });
+
+  it('avisa quando o total do grupo IBSCBSTot não é a soma dos itens (padrão visto numa nota de homologação)', async () => {
+    apiFalsa({ 'POST /api/trilha/avaliar': () => avaliacaoEscola, 'POST /api/simulacoes': () => reciboEscola });
+    render(<Simular onRecibo={() => undefined} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Calcular com o componente oficial' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Documento' }));
+    await userEvent.upload(screen.getByLabelText(/Arquivo XML/), new File([xmlDivergente], 'nota.xml', { type: 'text/xml' }));
+
+    expect(await screen.findByText(/O total do grupo IBSCBSTot não é a soma dos itens/)).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('vBCIBSCBS, vCBS');
+    const linha = screen.getByRole('row', { name: /^vBCIBSCBS / });
+    expect(within(linha).getByText('21.24')).toBeInTheDocument();
+    expect(within(linha).getByText('18.78')).toBeInTheDocument();
+    expect(within(screen.getByRole('row', { name: /^vIBSUF 0.02 0.02/ })).getByText('✓ bate')).toBeInTheDocument();
   });
 
   it('não tem violações de acessibilidade detectáveis pelo axe', async () => {

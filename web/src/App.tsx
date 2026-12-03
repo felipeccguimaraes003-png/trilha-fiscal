@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import { PacoteContexto } from './componentes/comum';
+import { FaixaMarcos, MarcaLosango } from './componentes/Ilustracoes';
 import Cobertura from './telas/Cobertura';
 import Comparar from './telas/Comparar';
 import Fontes from './telas/Fontes';
@@ -54,9 +55,7 @@ export default function App() {
       </a>
       <header className="topo">
         <div className="marca">
-          <span className="logo" aria-hidden="true">
-            ⟶
-          </span>
+          <MarcaLosango />
           <div>
             <h1>Trilha Fiscal</h1>
             <p>da operação à nota · IBS e CBS explicados</p>
@@ -85,15 +84,19 @@ export default function App() {
         <div hidden={tela !== 'sobre'}>{tela === 'sobre' && <Sobre />}</div>
       </main>
       <footer className="rodape">
-        <p>
+        <FaixaMarcos quantos={9} />
+        <p className="aviso">
           Ferramenta educacional, sem vínculo com a Receita Federal ou qualquer órgão público. Não garante conformidade fiscal nem substitui
           orientação profissional.
         </p>
         {pacote && (
-          <p>
+          <p className="versao">
             Pacote de dados {pacote.versao} · Trilha {saude?.trilha ?? ''}
           </p>
         )}
+        <p className="palavra-rodape" aria-hidden="true">
+          Da operação à nota
+        </p>
       </footer>
     </PacoteContexto.Provider>
   );
@@ -101,7 +104,7 @@ export default function App() {
 
 function StatusCalculadora({ saude, erro }: { saude: Saude | null; erro: string | null }) {
   if (erro) return <p className="status status-fora" role="status">API fora do ar: {erro}</p>;
-  if (!saude) return <p className="status" role="status">Verificando a calculadora oficial…</p>;
+  if (!saude) return <p className="status" role="status">Verificando a calculadora…</p>;
   if (!saude.calculadora_no_ar) {
     return (
       <p className="status status-fora" role="status">

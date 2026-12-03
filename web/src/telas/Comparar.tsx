@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { api } from '../api';
-import { Mensagem } from '../componentes/comum';
+import { Mensagem, Rolagem } from '../componentes/comum';
 import { Reproduzir } from '../componentes/Resultado';
 import { brl } from '../formato';
 import { lerTexto } from '../lib/arquivo';
@@ -108,7 +108,7 @@ export default function Comparar({ historico, onAbrir }: { historico: Recibo[]; 
             </ul>
           )}
           <h3>Diferença nos tributos (B − A)</h3>
-          <div className="rolagem">
+          <Rolagem rotulo="Diferença nos tributos">
             <table>
               <thead>
                 <tr>
@@ -135,7 +135,7 @@ export default function Comparar({ historico, onAbrir }: { historico: Recibo[]; 
                 </tr>
               </tbody>
             </table>
-          </div>
+          </Rolagem>
         </div>
       )}
     </section>

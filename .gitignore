@@ -11,3 +11,6 @@ node_modules/
 web/dist/
 relatorios/local/
 web/coverage/
+.schemathesis/
+*.tsbuildinfo
+e2e/resultado/

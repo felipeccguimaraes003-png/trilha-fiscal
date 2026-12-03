@@ -48,3 +48,12 @@ export function Mensagem({ tipo, children }: { tipo: 'erro' | 'aviso' | 'ok' | '
     </div>
   );
 }
+
+/** Caixa com rolagem horizontal para tabelas largas. Focável, para quem usa teclado conseguir rolar (WCAG 2.1.1). */
+export function Rolagem({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
+  return (
+    <div className="rolagem" role="region" aria-label={rotulo} tabIndex={0}>
+      {children}
+    </div>
+  );
+}

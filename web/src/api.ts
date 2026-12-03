@@ -14,11 +14,31 @@ export class ErroApi extends Error {
   }
 }
 
+// Uma consulta (GET) que não responde não pode deixar a tela em "verificando" para sempre:
+// cada tentativa tem tempo limite, e a leitura é repetida uma vez. Envio (POST) não é repetido.
+let tempoLimiteMs = 8000;
+export const definirTempoLimite = (ms: number) => (tempoLimiteMs = ms);
+
+async function buscar(caminho: string, init: RequestInit | undefined, tentativas: number): Promise<Response> {
+  const controle = new AbortController();
+  const relogio = setTimeout(() => controle.abort(), tempoLimiteMs);
+  try {
+    return await fetch(caminho, {
+      ...init,
+      signal: controle.signal,
+      headers: init?.body ? { 'Content-Type': 'application/json', ...init.headers } : init?.headers,
+    });
+  } catch (erro) {
+    if (!controle.signal.aborted) throw erro;
+    if (tentativas > 1) return buscar(caminho, init, tentativas - 1);
+    throw new ErroApi(0, `A API não respondeu em ${Math.round(tempoLimiteMs / 1000)} s. Confira se o docker compose está no ar e recarregue a página.`);
+  } finally {
+    clearTimeout(relogio);
+  }
+}
+
 async function chamar<T>(caminho: string, init?: RequestInit): Promise<T> {
-  const resposta = await fetch(caminho, {
-    ...init,
-    headers: init?.body ? { 'Content-Type': 'application/json', ...init.headers } : init?.headers,
-  });
+  const resposta = await buscar(caminho, init, init?.method && init.method !== 'GET' ? 1 : 2);
   if (!resposta.ok) {
     let mensagem = `Erro ${resposta.status}`;
     try {

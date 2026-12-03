@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { PacoteContexto } from '../componentes/comum';
+import { PacoteContexto, Rolagem } from '../componentes/comum';
 import { dataBr } from '../formato';
 import type { Fonte } from '../tipos';
 
@@ -21,7 +21,7 @@ export default function Fontes() {
       </p>
 
       <h3>Fontes consultadas</h3>
-      <div className="rolagem">
+      <Rolagem rotulo="Fontes consultadas">
         <table>
           <thead>
             <tr>
@@ -47,7 +47,7 @@ export default function Fontes() {
             ))}
           </tbody>
         </table>
-      </div>
+      </Rolagem>
 
       <h3>Marcos de vigência usados</h3>
       <ul>

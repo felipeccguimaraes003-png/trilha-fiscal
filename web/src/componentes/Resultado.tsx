@@ -1,10 +1,10 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../api';
 import { dataBr } from '../formato';
 import { baixar, lerTexto } from '../lib/arquivo';
-import { conferirXml, lerGrupoIbsCbs, type GrupoLido, type LinhaConferencia } from '../lib/xml';
+import { conferirTotais, conferirXml, lerGrupoIbsCbs, type GrupoLido, type LinhaConferencia } from '../lib/xml';
 import type { Recibo } from '../tipos';
-import { Mensagem } from './comum';
+import { Mensagem, Rolagem } from './comum';
 
 const ABAS = [
   { id: 'negocio', rotulo: 'Negócio' },
@@ -27,6 +27,12 @@ const STATUS: Record<Recibo['status'], string> = {
 export default function Resultado({ recibo }: { recibo: Recibo }) {
   const [aba, setAba] = useState<Aba>('negocio');
   const base = useId();
+  const secao = useRef<HTMLElement>(null);
+  // O resultado aparece abaixo da grade: leva a tela e o foco até ele, para ninguém clicar em "Calcular" e achar que nada aconteceu.
+  useEffect(() => {
+    secao.current?.scrollIntoView({ block: 'start' });
+    secao.current?.focus({ preventScroll: true });
+  }, [recibo.hash, recibo.criado_em]);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const teclado = (e: React.KeyboardEvent, i: number) => {
     const passo = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -38,9 +44,12 @@ export default function Resultado({ recibo }: { recibo: Recibo }) {
   const ok = recibo.status === 'calculado' || recibo.status === 'simulado';
 
   return (
-    <section className="cartao resultado" aria-labelledby={`${base}-titulo`}>
-      <p className={`etiqueta etiqueta-${recibo.status}`}>{STATUS[recibo.status]}</p>
-      <h2 id={`${base}-titulo`}>{recibo.explicacao?.negocio.manchete ?? 'Resultado'}</h2>
+    <section ref={secao} tabIndex={-1} className="cartao resultado" aria-labelledby={`${base}-titulo`}>
+      <div className="resultado-topo">
+        <p className={`etiqueta etiqueta-${recibo.status}`}>{STATUS[recibo.status]}</p>
+        <Manchete id={`${base}-titulo`} texto={recibo.explicacao?.negocio.manchete ?? null} />
+      </div>
+      <div className="resultado-corpo">
       {!ok && <SemResultado recibo={recibo} />}
       <div role="tablist" aria-label="Visões do resultado" className="abas">
         {ABAS.map((a, i) => (
@@ -67,7 +76,20 @@ export default function Resultado({ recibo }: { recibo: Recibo }) {
           {aba === a.id && a.id === 'recibo' && <VisaoRecibo recibo={recibo} />}
         </div>
       ))}
+      </div>
     </section>
+  );
+}
+
+/** "R$ 9,72 de IBS e CBS sobre R$ 1.080,00": o total em tamanho de cartaz, o resto em tamanho de leitura. */
+function Manchete({ id, texto }: { id: string; texto: string | null }) {
+  if (!texto) return <h2 id={id}>Resultado</h2>;
+  const corte = texto.indexOf(' de ');
+  if (corte < 0) return <h2 id={id}>{texto}</h2>;
+  return (
+    <h2 id={id}>
+      <span className="total-grande">{texto.slice(0, corte)}</span> <span className="total-sobre">{texto.slice(corte + 1)}</span>
+    </h2>
   );
 }
 
@@ -134,7 +156,7 @@ function VisaoTecnica({ recibo }: { recibo: Recibo }) {
             ))}
           </dl>
           <h3>Memória de cálculo</h3>
-          <div className="rolagem">
+          <Rolagem rotulo="Memória de cálculo">
             <table>
               <thead>
                 <tr>
@@ -155,7 +177,7 @@ function VisaoTecnica({ recibo }: { recibo: Recibo }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Rolagem>
         </>
       )}
       {conf && (
@@ -168,7 +190,7 @@ function VisaoTecnica({ recibo }: { recibo: Recibo }) {
             </strong>
             .
           </p>
-          <div className="rolagem">
+          <Rolagem rotulo="Conferência independente">
             <table>
               <thead>
                 <tr>
@@ -189,7 +211,7 @@ function VisaoTecnica({ recibo }: { recibo: Recibo }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Rolagem>
         </>
       )}
       {e && (
@@ -224,7 +246,7 @@ function VisaoDocumento({ recibo }: { recibo: Recibo }) {
       {campos.length > 0 && (
         <>
           <h3>Campos do grupo IBSCBS que esta operação preenche</h3>
-          <div className="rolagem">
+          <Rolagem rotulo="Campos do grupo IBSCBS">
             <table>
               <thead>
                 <tr>
@@ -243,7 +265,7 @@ function VisaoDocumento({ recibo }: { recibo: Recibo }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Rolagem>
         </>
       )}
       <GrupoXml recibo={recibo} />
@@ -374,7 +396,7 @@ function LeitorXml({ recibo }: { recibo: Recibo }) {
             </strong>{' '}
             com esta simulação.
           </p>
-          <div className="rolagem">
+          <Rolagem rotulo="Conferência do XML com a simulação">
             <table>
               <thead>
                 <tr>
@@ -397,7 +419,8 @@ function LeitorXml({ recibo }: { recibo: Recibo }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Rolagem>
+          <TotaisDoXml lido={lido} />
           {tipo && (
             <div className="privacidade">
               <p className="dica">
@@ -518,3 +541,46 @@ export function Reproduzir({ recibo }: { recibo: Recibo }) {
   );
 }
 
+/** O total do grupo (IBSCBSTot) tem que ser a soma dos itens. Achado numa nota pública de homologação. */
+function TotaisDoXml({ lido }: { lido: GrupoLido }) {
+  const linhas = conferirTotais(lido);
+  if (!linhas.length) return null;
+  const divergentes = linhas.filter((l) => !l.ok);
+  return (
+    <>
+      <h4>Totais da nota × soma dos itens</h4>
+      {divergentes.length > 0 ? (
+        <Mensagem tipo="erro">
+          <strong>O total do grupo IBSCBSTot não é a soma dos itens</strong> em {divergentes.map((l) => l.campo).join(', ')}. Confira antes de
+          transmitir.
+        </Mensagem>
+      ) : (
+        <Mensagem tipo="ok">Os totais do grupo IBSCBSTot batem com a soma dos itens.</Mensagem>
+      )}
+      <Rolagem rotulo="Totais da nota e soma dos itens">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Total</th>
+              <th scope="col">Na nota</th>
+              <th scope="col">Soma dos itens</th>
+              <th scope="col">Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {linhas.map((l) => (
+              <tr key={l.campo}>
+                <th scope="row">
+                  <code>{l.campo}</code>
+                </th>
+                <td className="num">{l.total}</td>
+                <td className="num">{l.somaItens}</td>
+                <td className={l.ok ? 'ok-sim' : 'ok-nao'}>{l.ok ? '✓ bate' : '✗ diverge'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Rolagem>
+    </>
+  );
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { Mensagem } from '../componentes/comum';
+import { HeroTrilha, Pictograma } from '../componentes/Ilustracoes';
 import PainelTrilha from '../componentes/PainelTrilha';
 import PerguntaAtual from '../componentes/PerguntaAtual';
 import Resultado from '../componentes/Resultado';
@@ -17,10 +18,13 @@ export default function Simular({ onRecibo }: { onRecibo: (r: Recibo) => void })
   const [calculando, setCalculando] = useState(false);
   const [nomes, setNomes] = useState<Record<number, string>>({});
   const [documentos, setDocumentos] = useState<Documento[]>([]);
+  // Depois que a pessoa responde ou altera algo, a próxima pergunta recebe o foco. Ao abrir a página ou trocar de exemplo, não.
+  const [focar, setFocar] = useState(false);
 
-  const mudar = (novo: Operacao) => {
+  const mudar = (novo: Operacao, porResposta = true) => {
     setOp(novo);
     setRecibo(null);
+    setFocar(porResposta);
   };
 
   useEffect(() => {
@@ -71,19 +75,45 @@ export default function Simular({ onRecibo }: { onRecibo: (r: Recibo) => void })
 
   return (
     <section aria-labelledby="titulo-simular">
-      <h2 id="titulo-simular">Simular uma operação</h2>
-      <p className="lead">
-        Responda às perguntas. A Trilha só calcula quando tem o que precisa, e mostra de onde veio cada regra. Nada do que você digita é guardado.
-      </p>
+      <div className="hero">
+        <div className="hero-texto">
+          <p className="rotulo realce-verde">IBS e CBS, explicados passo a passo</p>
+          <h2 id="titulo-simular">
+            Da operação <span className="linha-2">à nota.</span>
+          </h2>
+          <p className="anotacao">
+            Responda uma pergunta por vez. A Trilha só calcula quando tem o que precisa, e mostra de onde veio cada regra.
+          </p>
+          <ol className="passos" aria-label="Como funciona">
+            <li>
+              <span>01</span> <span>Responda</span>
+            </li>
+            <li>
+              <span>02</span> <span>Confira a base</span>
+            </li>
+            <li>
+              <span>03</span> <span>Leve para a nota</span>
+            </li>
+          </ol>
+          <p className="privado">Nada do que você digita é guardado</p>
+        </div>
+        <HeroTrilha />
+      </div>
 
-      <div className="exemplos" role="group" aria-label="Exemplos prontos">
+      <div className="secao-titulo">
+        <h3 id="titulo-exemplos">Comece por um exemplo</h3>
+      </div>
+      <div className="exemplos" role="group" aria-labelledby="titulo-exemplos">
         {EXEMPLOS.map((e) => (
-          <button key={e.id} type="button" className="exemplo" onClick={() => mudar(e.operacao)}>
+          <button key={e.id} type="button" className={`exemplo exemplo-${e.cor}`} onClick={() => mudar(e.operacao, false)}>
+            {e.selo && <span className="selo-pequeno">{e.selo}</span>}
+            <Pictograma nome={e.pictograma} />
             <strong>{e.titulo}</strong>
             <small>{e.resumo}</small>
           </button>
         ))}
-        <button type="button" className="exemplo exemplo-zero" onClick={() => mudar(operacaoVazia())}>
+        <button type="button" className="exemplo exemplo-zero" onClick={() => mudar(operacaoVazia(), false)}>
+          <Pictograma nome="zero" />
           <strong>Começar do zero</strong>
           <small>Uma pergunta por vez.</small>
         </button>
@@ -102,12 +132,15 @@ export default function Simular({ onRecibo }: { onRecibo: (r: Recibo) => void })
               documento={av?.documento ?? null}
               onResponder={(campo, valor) => mudar(aplicar(op, campo, valor))}
               onAliquotas={(aliquotas) => mudar({ ...op, aliquotas })}
+              onTributos={(tributos_atuais) => mudar({ ...op, tributos_atuais })}
+              progresso={respostas.length}
+              focar={focar}
               onMunicipios={guardarNomes}
             />
           )}
           {av && !pergunta && <Mensagem tipo="ok">Todas as perguntas foram respondidas.</Mensagem>}
 
-          <section className="cartao" aria-labelledby="titulo-respostas">
+          <section className="cartao cartao-verde" aria-labelledby="titulo-respostas">
             <h3 id="titulo-respostas">Suas respostas</h3>
             {respostas.length === 0 ? (
               <p className="dica">Nenhuma ainda. Escolha um exemplo ou responda à primeira pergunta.</p>
@@ -134,7 +167,7 @@ export default function Simular({ onRecibo }: { onRecibo: (r: Recibo) => void })
           documentos={documentos}
           documentoEscolhido={op.documento}
           calculando={calculando}
-          onDocumento={(documento) => mudar({ ...op, documento })}
+          onDocumento={(documento) => mudar({ ...op, documento }, false)}
           onCalcular={calcular}
         />
       </div>

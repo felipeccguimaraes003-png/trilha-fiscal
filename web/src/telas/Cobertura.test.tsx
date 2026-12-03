@@ -10,7 +10,7 @@ import Cobertura from './Cobertura';
 const comPacote = (ui: React.ReactNode) => <PacoteContexto.Provider value={pacote as DadosPacote}>{ui}</PacoteContexto.Provider>;
 
 describe('Cobertura', () => {
-  it('o piloto de Goiânia filtra por UF e município e mostra a pendência de fonte', async () => {
+  it('o piloto de Goiânia filtra por UF e município e mostra o que a FAQ oficial confirmou e o que falta', async () => {
     const chamadas = apiFalsa();
     render(comPacote(<Cobertura />));
     await userEvent.click(await screen.findByRole('button', { name: 'Piloto: Goiânia/GO' }));
@@ -19,10 +19,11 @@ describe('Cobertura', () => {
       expect(url.searchParams.get('uf')).toBe('GO');
       expect(url.searchParams.get('municipio')).toBe('5208707');
     });
-    const celula = await screen.findByRole('button', { name: /NFS-e, Regras locais: pendente-fonte/ });
+    const celula = await screen.findByRole('button', { name: /NFS-e, Regras locais: parcial/ });
     await userEvent.click(celula);
     expect(celula).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/fontes divergem sobre o emissor municipal/)).toBeInTheDocument();
+    expect(screen.getByText(/leiaute ABRASF 2.04/)).toBeInTheDocument();
+    expect(screen.getByText(/não diz se nem quando o leiaute municipal recebe o grupo IBS\/CBS/)).toBeInTheDocument();
     expect(screen.getByText('Origem: regra do município.')).toBeInTheDocument();
   });
 

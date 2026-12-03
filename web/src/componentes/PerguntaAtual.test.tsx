@@ -113,4 +113,49 @@ describe('PerguntaAtual', () => {
     montar(pergunta('origem.uf'));
     expect(await screen.findByText('Calculadora fora do ar')).toBeInTheDocument();
   });
+
+  const ICMS_PIS_COFINS = [
+    { valor: 'icms', rotulo: 'ICMS' },
+    { valor: 'pis', rotulo: 'PIS' },
+    { valor: 'cofins', rotulo: 'Cofins' },
+  ];
+
+  it('tributos atuais: três campos em R$, começando em zero, e o valor digitado vai como decimal', async () => {
+    apiFalsa();
+    const tributos: unknown[] = [];
+    montar(pergunta('tributos_atuais', ICMS_PIS_COFINS), { onTributos: (t) => tributos.push(t) });
+    const icms = screen.getByLabelText('ICMS (R$)');
+    expect(icms).toHaveValue('0,00');
+    expect(screen.getByLabelText('PIS (R$)')).toHaveValue('0,00');
+    await userEvent.clear(icms);
+    await userEvent.type(icms, '4,12');
+    await userEvent.click(screen.getByRole('button', { name: 'Responder' }));
+    expect(tributos).toEqual([{ icms: '4.12', pis: '0', cofins: '0', iss: '0' }]);
+  });
+
+  it('tributos atuais: "Não há" responde tudo zero; texto inválido mostra o erro e não responde', async () => {
+    apiFalsa();
+    const tributos: unknown[] = [];
+    montar(pergunta('tributos_atuais', [{ valor: 'iss', rotulo: 'ISS' }, ...ICMS_PIS_COFINS.slice(1)]), { onTributos: (t) => tributos.push(t) });
+    const iss = screen.getByLabelText('ISS (R$)');
+    await userEvent.clear(iss);
+    await userEvent.type(iss, 'abc');
+    await userEvent.click(screen.getByRole('button', { name: 'Responder' }));
+    expect(screen.getByText('Valor de ISS inválido. Use 0,00 se não houver.')).toBeInTheDocument();
+    expect(iss).toHaveAttribute('aria-invalid', 'true');
+    expect(tributos).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Não há (tudo zero)' }));
+    expect(tributos).toEqual([{ icms: '0', pis: '0', cofins: '0', iss: '0' }]);
+  });
+
+  it('desenha o progresso: um losango por resposta dada, o atual e os que faltam', () => {
+    apiFalsa();
+    const { container } = render(
+      <PerguntaAtual pergunta={pergunta('valor')} op={operacaoVazia()} restantes={2} progresso={3} documento={null}
+        onResponder={() => undefined} onAliquotas={() => undefined} onMunicipios={() => undefined} />,
+    );
+    expect(container.querySelectorAll('.marco.feito')).toHaveLength(3);
+    expect(container.querySelectorAll('.marco.agora')).toHaveLength(1);
+    expect(container.querySelectorAll('.marco:not(.feito):not(.agora)')).toHaveLength(2);
+  });
 });

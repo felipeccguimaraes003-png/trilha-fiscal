@@ -41,6 +41,6 @@ describe('App', () => {
     apiFalsa();
     render(<App />);
     expect(await screen.findByRole('heading', { level: 2, name: 'Fontes e limites' })).toBeVisible();
-    expect(screen.getByText('Lida (trechos citados conferidos no texto)', { exact: false })).toBeInTheDocument();
+    expect(screen.getAllByText('Lida (trechos citados conferidos no texto)', { exact: false }).length).toBeGreaterThan(1);
   });
 });

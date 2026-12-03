@@ -3,11 +3,18 @@ import type { Operacao } from './tipos';
 
 const GOIANIA = { uf: 'GO', municipio: 5208707 };
 const ANAPOLIS = { uf: 'GO', municipio: 5201108 };
+const SAO_PAULO = { uf: 'SP', municipio: 3550308 };
+const ZERO = { icms: '0', pis: '0', cofins: '0', iss: '0' };
 
 /** Cenários de demonstração. Dados inventados para teste; nenhum é de cliente real. */
-export const EXEMPLOS: { id: string; titulo: string; resumo: string; operacao: Operacao }[] = [
+export type Pictograma = 'notebook' | 'escola' | 'balcao' | 'calendario' | 'nota';
+export type Cor = 'amarelo' | 'verde' | 'azul' | 'papel';
+
+export const EXEMPLOS: { id: string; titulo: string; resumo: string; pictograma: Pictograma; cor: Cor; selo?: string; operacao: Operacao }[] = [
   {
     id: 'notebook-b2b',
+    pictograma: 'notebook',
+    cor: 'amarelo',
     titulo: 'Notebook vendido a uma empresa de Anápolis',
     resumo: 'Mercadoria, entrega fora do estabelecimento, tributação integral, NF-e.',
     operacao: {
@@ -23,10 +30,13 @@ export const EXEMPLOS: { id: string; titulo: string; resumo: string; operacao: O
       destino: ANAPOLIS,
       cclasstrib: '000001',
       valor: '1000.00',
+      tributos_atuais: ZERO,
     },
   },
   {
     id: 'mensalidade-escolar',
+    pictograma: 'escola',
+    cor: 'verde',
     titulo: 'Mensalidade escolar em Goiânia',
     resumo: 'Serviço de educação com redução de 60% (Anexo II), NFS-e.',
     operacao: {
@@ -43,10 +53,13 @@ export const EXEMPLOS: { id: string; titulo: string; resumo: string; operacao: O
       prestacao: GOIANIA,
       cclasstrib: '200028',
       valor: '1200.00',
+      tributos_atuais: ZERO,
     },
   },
   {
     id: 'balcao-consumidor',
+    pictograma: 'balcao',
+    cor: 'papel',
     titulo: 'Venda no balcão a consumidor final',
     resumo: 'Entrega presencial: o local é o do estabelecimento; NFC-e.',
     operacao: {
@@ -61,10 +74,14 @@ export const EXEMPLOS: { id: string; titulo: string; resumo: string; operacao: O
       origem: GOIANIA,
       cclasstrib: '000001',
       valor: '3500.00',
+      tributos_atuais: ZERO,
     },
   },
   {
     id: 'simulacao-2027',
+    pictograma: 'calendario',
+    cor: 'azul',
+    selo: 'estimativa',
     titulo: '2027 com alíquotas informadas',
     resumo: 'Sem alíquota oficial publicada no componente: o resultado é estimativa.',
     operacao: {
@@ -81,6 +98,32 @@ export const EXEMPLOS: { id: string; titulo: string; resumo: string; operacao: O
       cclasstrib: '000001',
       valor: '1000.00',
       aliquotas: { cbs: '8.8', ibs_uf: '0.05', ibs_mun: '0.05' },
+      tributos_atuais: ZERO,
+    },
+  },
+  {
+    id: 'nota-publica',
+    pictograma: 'nota',
+    cor: 'papel',
+    selo: 'nota real',
+    titulo: 'Nota autorizada em homologação',
+    resumo: 'R$ 22,90 com R$ 4,12 de ICMS. A Trilha bate com a nota: CBS R$ 0,17.',
+    operacao: {
+      ...operacaoVazia(),
+      data: '2026-11-06',
+      regime: 'regular',
+      natureza: 'bem',
+      descricao: 'Tecido (NF-e de homologação, partes fictícias)',
+      ncm: '60033000',
+      destinatario: 'consumidor-final',
+      presencial: false,
+      origem: SAO_PAULO,
+      destino: SAO_PAULO,
+      cst: '000',
+      cclasstrib: '000001',
+      documento: 'nfe',
+      valor: '22.90',
+      tributos_atuais: { icms: '4.12', pis: '0', cofins: '0', iss: '0' },
     },
   },
 ];

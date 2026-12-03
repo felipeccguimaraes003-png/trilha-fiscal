@@ -1,7 +1,7 @@
 {
   "name": "trilha-fiscal-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,9 @@
     "test:cobertura": "vitest run --coverage"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
