@@ -140,18 +140,19 @@ button:disabled { cursor: not-allowed; background: repeating-linear-gradient(-45
 .exemplos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin: 0 0 2.75rem; }
 @media (max-width: 820px) { .exemplos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .exemplos { grid-template-columns: 1fr; } .exemplo { min-height: 0; } }
-.exemplo { position: relative; display: grid; grid-template-rows: auto auto 1fr; gap: 0.35rem; text-align: left; padding: 1rem 1rem 1.1rem; min-height: 11.5rem; box-shadow: 6px 6px 0 var(--claro); border-color: var(--preto); }
-.exemplo:hover:not(:disabled) { background: inherit; filter: saturate(1.15); box-shadow: 9px 9px 0 var(--claro); }
+.exemplo { --fundo-exemplo: var(--papel); position: relative; display: grid; grid-template-rows: auto auto 1fr; gap: 0.35rem; text-align: left; padding: 1rem 1rem 1.1rem; min-height: 11.5rem; background: var(--fundo-exemplo); box-shadow: 6px 6px 0 var(--claro); border-color: var(--preto); }
+/* A cor do cartão vem da variável: assim o hover genérico de button (amarelo) não troca o fundo de nenhum cartão. */
+.exemplo:hover:not(:disabled) { background: var(--fundo-exemplo); filter: saturate(1.15); box-shadow: 9px 9px 0 var(--claro); }
 .exemplo:active:not(:disabled) { box-shadow: 0 0 0 var(--claro); }
 .exemplo strong { font-family: var(--display); font-stretch: 112%; font-weight: 900; text-transform: uppercase; font-size: 1.12rem; line-height: 1; }
 .exemplo small { font-weight: 500; font-size: 0.9rem; line-height: 1.35; }
 .exemplo .pictograma { margin-bottom: 0.25rem; }
-.exemplo-amarelo { background: var(--amarelo); }
-.exemplo-verde { background: var(--verde); }
-.exemplo-azul { background: var(--azul); color: #fff; }
-.exemplo-papel { background: var(--papel); }
-.exemplo-zero { background: var(--preto); color: var(--claro); border: 3px dashed var(--claro); box-shadow: none; }
-.exemplo-zero:hover:not(:disabled) { background: var(--carvao); box-shadow: 6px 6px 0 var(--amarelo); }
+.exemplo-amarelo { --fundo-exemplo: var(--amarelo); }
+.exemplo-verde { --fundo-exemplo: var(--verde); }
+.exemplo-azul { --fundo-exemplo: var(--azul); color: #fff; }
+.exemplo-papel { --fundo-exemplo: var(--papel); }
+.exemplo-zero { --fundo-exemplo: var(--preto); color: var(--claro); border: 3px dashed var(--claro); box-shadow: none; }
+.exemplo-zero:hover:not(:disabled) { --fundo-exemplo: var(--carvao); box-shadow: 6px 6px 0 var(--amarelo); }
 .exemplo .selo-pequeno { position: absolute; top: 0.6rem; right: 0.6rem; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; background: var(--preto); color: var(--claro); padding: 0.15rem 0.4rem; }
 
 /* layout da simulação -------------------------------------------------------------------------------- */
