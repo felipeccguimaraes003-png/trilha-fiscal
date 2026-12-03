@@ -8,8 +8,8 @@
 
 | Suíte | Comando | Resultado |
 |---|---|---|
-| Unidade, propriedade e contrato | `cd api && python -m pytest --cov=trilha_fiscal --cov-branch` | **267 passaram**, 11 não selecionados (os ao vivo) |
-| Cobertura | mesma execução | **100% de linhas (895/895) e de ramos (230/230)**, sem `pragma: no cover` |
+| Unidade, propriedade e contrato | `cd api && python -m pytest --cov=trilha_fiscal --cov-branch` | **268 passaram**, 11 não selecionados (os ao vivo) |
+| Cobertura | mesma execução | **100% de linhas (898/898) e de ramos (230/230)**, sem `pragma: no cover` |
 | Ao vivo, contra a calculadora oficial | `python -m pytest -m oficial` (compose no ar) | **11 passaram** |
 
 Os testes ao vivo incluem a regressão dos contratos gravados da versão 1.7.3, o grupo XML da NF-e e da NFC-e validado no esquema oficial, e dois testes novos:
@@ -44,7 +44,9 @@ Contêiner oficial `mcr.microsoft.com/playwright:v1.49.1-noble` contra a pilha d
 | celular-android | Chromium, Pixel 7 | Emulação de tela, toque e user agent |
 | celular-iphone | WebKit, iPhone 14 | Emulação; não é um iPhone físico |
 
-**Resultado final: 110 testes por rodada × 3 rodadas seguidas (`--repeat-each=3`) = 330 passaram, 0 falharam.** 10 por rodada são pulados de propósito: teclado físico nos dois celulares e no WebKit (no WebKit, Tab só passa por links com a opção do sistema ligada), foco visível nos celulares e as capturas de tela, que só rodam sob demanda.
+**Resultado final: 110 testes por rodada × 3 rodadas seguidas (`--repeat-each=3`) = 330 passaram, 0 falharam.**
+
+**Depois das correções 11 e 12 (03/12, tarde):** 140 testes por rodada (122 executados, 18 pulados). Quatro rodadas completas: 119/122, 122/122 e 244/244 (`--repeat-each=2`). As 3 falhas da primeira rodada foram jornadas no WebKit desktop, com a suíte inteira em paralelo; isoladas passaram, e não voltaram nas 366 execuções seguintes. A mensagem de erro não foi guardada (o relatório resumido cortou), então a causa fica em aberto, como a instabilidade de carga do WebKit já vista na rodada da manhã. 10 por rodada são pulados de propósito: teclado físico nos dois celulares e no WebKit (no WebKit, Tab só passa por links com a opção do sistema ligada), foco visível nos celulares e as capturas de tela, que só rodam sob demanda.
 
 O que cobre:
 
@@ -67,6 +69,8 @@ O que cobre:
 | 8 | Interface | Clique "fugia": com rolagem suave e animação de entrada, o clique em "Responder" caía no cartão de exemplo e desfazia a resposta (1 em 48 no Firefox) | Repetição do E2E + trace | Sem rolagem suave; foco e tela vão para a nova pergunta e para o resultado |
 | 9 | Interface | Consulta travada deixava o status em "Verificando a calculadora…" para sempre | E2E no WebKit do celular (1 em 239) | Tempo limite de 8 s e uma nova tentativa só em leitura (GET) |
 | 10 | Interface | Campos de ICMS, PIS, Cofins e alíquotas com 12rem de altura | Captura de tela | Seletor de flex corrigido; teste E2E de altura |
+| 11 | Interface | No hover, os cartões de exemplo coloridos ficavam pretos e o texto sumia (`background: inherit` vencia a cor do cartão) | Relatado pelo usuário depois da publicação | Cor por variável CSS; E2E passa o mouse em todo botão e mede o contraste (falhou antes da correção: 1,00 em três cartões) |
+| 12 | API | O `index.html` saía sem `Cache-Control`: depois de atualizar, o navegador seguia com a interface antiga | Ao conferir a correção 11 no navegador | `no-cache` no index, cache imutável nos assets com hash. Vermelho e depois verde |
 
 O desempenho da API foi medido de passagem, no próprio Windows: `/api/simulacoes` com 20 pedidos em paralelo teve p50 de 0,21 s e máximo de 0,39 s; `/api/saude` com 16 em paralelo, p99 de 0,09 s. Não é teste de carga. Observação: chamando `localhost` pelo Python no Windows, cada pedido levava 2 s a mais por causa da tentativa em IPv6; com `127.0.0.1` some. Não afeta o navegador.
 
