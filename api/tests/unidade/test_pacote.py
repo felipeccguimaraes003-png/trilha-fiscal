@@ -167,6 +167,30 @@ def test_combinacao_sem_linha_e_pendente_de_fonte_nunca_inventada(pacote):
     assert c.fontes == []
 
 
+def test_goiania_nfse_regras_locais_vem_da_faq_oficial_lida(pacote):
+    """Piloto: a FAQ da prefeitura foi lida. Ela confirma o leiaute ABRASF 2.04 e o SGISS,
+    mas não fala do grupo IBS/CBS; por isso a célula é 'parcial', não 'coberto'."""
+    c = pacote.cobertura("nfse", "regras-locais", uf="GO", municipio="5208707", data=date(2026, 12, 2))
+    assert (c.status, c.nivel) == ("parcial", "municipio")
+    assert c.fontes == ["goiania-faq-nfse"]
+    fonte = pacote.fonte("goiania-faq-nfse")
+    assert fonte["verificacao"] == "lida"
+    assert "ABRASF 2.04" in c.motivo and "SGISS" in c.motivo and "IBS" in c.motivo
+
+
+def test_outro_municipio_de_goias_continua_pendente_de_fonte(pacote):
+    c = pacote.cobertura("nfse", "regras-locais", uf="GO", municipio="5201108", data=date(2026, 12, 2))
+    assert (c.status, c.nivel) == ("pendente-fonte", "geral")
+
+
+def test_toda_celula_coberta_ou_parcial_cita_fonte_lida_ou_executada(pacote):
+    """Uma fonte só 'localizada' não sustenta conclusão de cobertura local."""
+    for linha in json.loads((DADOS / "cobertura.json").read_text(encoding="utf-8"))["linhas"]:
+        if linha["aspecto"] == "regras-locais" and linha["status"] in ("coberto", "parcial"):
+            verificacoes = {pacote.fonte(f)["verificacao"] for f in linha["fontes"]}
+            assert verificacoes & {"lida", "executada"}, linha
+
+
 def test_linha_fora_da_vigencia_nao_vale(dir_dados):
     def limitar(d):
         for linha in d["linhas"]:
