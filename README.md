@@ -1,5 +1,7 @@
 # Trilha Fiscal: da operação à nota
 
+[![CI](https://github.com/felipeccguimaraes003-png/trilha-fiscal/actions/workflows/ci.yml/badge.svg)](https://github.com/felipeccguimaraes003-png/trilha-fiscal/actions/workflows/ci.yml)
+
 **Responda algumas perguntas sobre uma venda ou um serviço e veja, explicado passo a passo, quanto de IBS e CBS vai na nota fiscal, por quê, e de onde veio cada regra.**
 
 O cálculo é feito pela **calculadora oficial da Receita Federal**, que roda dentro do seu computador. Nada do que você digita sai da sua máquina.
@@ -195,7 +197,7 @@ docker compose up --build
 
 O que vai acontecer:
 
-1. **Na primeira vez**, o Docker baixa as imagens base, baixa o código da calculadora oficial da Receita Federal e compila tudo. São cerca de 400 MB de imagens base, mais as bibliotecas Java, Python e JavaScript. Na máquina de teste (Windows 11 com Docker Desktop), a compilação do zero levou **74 segundos**, mas as imagens base já estavam baixadas; na sua primeira vez some o tempo desses downloads, que depende da sua internet. O terminal vai mostrar muitas linhas passando; é normal.
+1. **Na primeira vez**, o Docker baixa as imagens base, baixa o código da calculadora oficial da Receita Federal e compila tudo. São cerca de 400 MB de imagens base, mais as bibliotecas Java, Python e JavaScript. Como referência: num servidor do GitHub Actions, sem nada em cache, baixar, compilar e ligar tudo levou **87 segundos**. No seu computador o tempo depende principalmente da internet; conte com alguns minutos e não se assuste se passar de dez. O terminal vai mostrar muitas linhas passando; é normal.
 2. Depois a calculadora oficial liga e carrega a base de dados dela (na máquina de teste, 27 segundos até tudo ficar pronto).
 3. Por fim a Trilha liga. Está pronto quando aparecer uma linha como esta:
 

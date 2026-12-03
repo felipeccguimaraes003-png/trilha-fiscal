@@ -1,6 +1,8 @@
 # Relatório de testes
 
-Última execução em 03/12/2026, numa máquina local (Windows 11 + Docker Desktop). Só aparecem aqui números de execuções reais. **O CI do GitHub ainda não rodou**: o repositório não tem remoto.
+Última execução em 03/12/2026, numa máquina local (Windows 11 + Docker Desktop). Só aparecem aqui números de execuções reais.
+
+**CI do GitHub:** a primeira execução ([run 47100230908](https://github.com/felipeccguimaraes003-png/trilha-fiscal/actions/runs/47100230908), 03/12/2026) passou nos três jobs: núcleo e API com 100% de cobertura, interface (tipos, testes, build) e testes ao vivo contra a calculadora oficial compilada do zero no runner (87 s para compilar e subir a pilha). O E2E com Playwright não está no CI; roda local, como descrito abaixo.
 
 ## Python: núcleo, API e contratos
 
@@ -77,7 +79,7 @@ Honestidade sobre a ordem: os testes de foco, do tempo limite e da altura dos ca
 - Carga e desempenho de verdade (só a medição de passagem acima).
 - XML de nota real de produção. Foi usada uma NF-e de homologação pública (partes fictícias) e XML sintético.
 - Regras municipais de Goiânia além do que a FAQ oficial diz: se e quando o leiaute do SGISS recebe o grupo IBS/CBS continua em aberto.
-- O workflow de CI no GitHub.
+- O E2E (Playwright) no CI: roda só localmente.
 - A mutação não foi refeita depois da mudança da base de cálculo; os números abaixo são de 02/12.
 
 ## Mutação (núcleo)
