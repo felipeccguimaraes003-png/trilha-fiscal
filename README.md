@@ -455,6 +455,10 @@ Resultados executados, defeitos encontrados e o que não foi testado: [relatorio
 - [Proposta completa](docs/proposta.md): pesquisa competitiva, usuários, escopo, matriz de cobertura, arquitetura, modelo de dados, requisitos com critérios de aceite, estratégia de testes, riscos e roteiro.
 - [ADRs](docs/adr/): componente oficial como motor, sem banco no MVP, hash canônico, interface servida pela API, sem marca de órgão público, "pendente de fonte" (Goiânia hoje parcial), identidade neo-brutalista.
 
+## Como este projeto foi feito
+
+A ideia, o escopo e as decisões são meus: o problema a resolver, o que entra e o que fica de fora, o visual e os critérios de qualidade. O código, os testes e a documentação foram escritos com o Claude, uma IA da Anthropic, a partir das minhas instruções; por isso os commits trazem "Co-Authored-By: Claude". Revisei todo o código e os documentos antes de publicar, pedi correções e apontei defeitos, como o dos cartões de exemplo que ficavam pretos ao passar o mouse.
+
 ---
 
 ## Licença
