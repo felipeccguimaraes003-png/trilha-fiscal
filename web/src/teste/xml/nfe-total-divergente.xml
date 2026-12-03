@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML sintético, montado para o teste (nenhum dado real). Reproduz um padrão visto numa NF-e de
+     homologação divulgada como exemplo: um item só, com vBC 18.78 e vCBS 0.17, mas total do grupo com
+     vBCIBSCBS 21.24 e vCBS 0.19. O total não bate com a soma dos itens. -->
+<nfeProc versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe">
+  <NFe>
+    <infNFe Id="NFe00000000000000000000550010000000011000000010" versao="4.00">
+      <ide><mod>55</mod><tpAmb>2</tpAmb><dhEmi>2026-11-06T09:49:49-03:00</dhEmi></ide>
+      <emit><xNome>EMPRESA DE EXEMPLO</xNome><CRT>2</CRT></emit>
+      <det nItem="1">
+        <prod><xProd>PRODUTO DE EXEMPLO</xProd><NCM>60033000</NCM><CFOP>5102</CFOP><vProd>22.90</vProd></prod>
+        <imposto>
+          <ICMS><ICMS00><orig>0</orig><CST>00</CST><vBC>22.90</vBC><pICMS>18.0000</pICMS><vICMS>4.12</vICMS></ICMS00></ICMS>
+          <IBSCBS>
+            <CST>000</CST><cClassTrib>000001</cClassTrib>
+            <gIBSCBS>
+              <vBC>18.78</vBC>
+              <gIBSUF><pIBSUF>0.1000</pIBSUF><vIBSUF>0.02</vIBSUF></gIBSUF>
+              <gIBSMun><pIBSMun>0.0000</pIBSMun><vIBSMun>0.00</vIBSMun></gIBSMun>
+              <vIBS>0.02</vIBS>
+              <gCBS><pCBS>0.9000</pCBS><vCBS>0.17</vCBS></gCBS>
+            </gIBSCBS>
+          </IBSCBS>
+        </imposto>
+      </det>
+      <total>
+        <IBSCBSTot>
+          <vBCIBSCBS>21.24</vBCIBSCBS>
+          <gIBS><gIBSUF><vIBSUF>0.02</vIBSUF></gIBSUF><gIBSMun><vIBSMun>0.00</vIBSMun></gIBSMun><vIBS>0.02</vIBS></gIBS>
+          <gCBS><vCBS>0.19</vCBS></gCBS>
+        </IBSCBSTot>
+      </total>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00"><infProt><tpAmb>2</tpAmb><cStat>100</cStat></infProt></protNFe>
+</nfeProc>

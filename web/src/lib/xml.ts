@@ -109,3 +109,25 @@ export function conferirXml(item: ItemXml, esperado: Esperado): LinhaConferencia
     ok: xml != null && esp != null && iguais(xml, esp),
   }));
 }
+
+export interface LinhaTotal {
+  campo: keyof Totais;
+  total: string;
+  somaItens: string;
+  ok: boolean;
+}
+
+const TOTAL_DE: [keyof Totais, keyof ItemXml][] = [
+  ['vBCIBSCBS', 'vBC'], ['vIBSUF', 'vIBSUF'], ['vIBSMun', 'vIBSMun'], ['vIBS', 'vIBS'], ['vCBS', 'vCBS'],
+];
+const centavos = (v: string | undefined) => (v ? Math.round(Number(v) * 100) : 0);
+
+/** O total do grupo (IBSCBSTot) tem que ser a soma dos itens. Contas em centavos, sem ponto flutuante. */
+export function conferirTotais(lido: GrupoLido): LinhaTotal[] {
+  if (!lido.totais) return [];
+  const totais = lido.totais;
+  return TOTAL_DE.filter(([campo]) => totais[campo] !== undefined).map(([campo, doItem]) => {
+    const soma = lido.itens.reduce((acc, item) => acc + centavos(item[doItem]), 0);
+    return { campo, total: totais[campo] as string, somaItens: (soma / 100).toFixed(2), ok: centavos(totais[campo]) === soma };
+  });
+}
