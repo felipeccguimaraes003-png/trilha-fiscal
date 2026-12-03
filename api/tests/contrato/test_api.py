@@ -65,7 +65,7 @@ def oficial():
         r.get("/xml/generate").mock(return_value=_gravado("xml-tipos-geracao"))
         r.post("/regime-geral").mock(return_value=_gravado("regime-geral-2026-goiania"))
         r.post("/xml/generate").mock(return_value=httpx.Response(200, text=(CONTRATOS / "xml-grupo-nfe-2026.xml").read_text(encoding="utf-8")))
-        r.post("/xml/validate").mock(return_value=httpx.Response(200, json=True))
+        r.post("/xml/validate", name="validar").mock(return_value=httpx.Response(200, json=True))
         yield r
 
 
@@ -261,3 +261,47 @@ def test_simulacao_com_icms_manda_o_icms_para_a_base_oficial(cliente, oficial):
     r = cliente.post("/api/simulacoes", json={**BEM, "tributos_atuais": {"icms": "180"}}).json()
     assert r["requisicao_base"]["corpo"]["vICMS"] == 180.0
     assert r["resposta_base"]["baseRG"] == 1000.0  # a rota falsa não deduz: confere só que a base veio do componente
+
+
+# --- robustez da API (achados da revisão de QA de 03/12/2026) ----------------------------------------
+
+
+def test_xml_que_nao_esta_em_utf8_volta_400_e_nao_500(cliente, oficial):
+    r = cliente.post("/api/documento/validar-xml?tipo=nfe", content="<a>ção</a>".encode("latin-1"),
+                     headers={"Content-Type": "application/xml"})
+    assert r.status_code == 400
+    assert "UTF-8" in r.json()["detail"]
+    assert not oficial["validar"].called
+
+
+def test_xml_com_doctype_e_recusado_antes_de_ir_ao_componente(cliente, oficial):
+    xxe = '<?xml version="1.0"?><!DOCTYPE a [<!ENTITY x SYSTEM "file:///etc/passwd">]><a>&x;</a>'
+    r = cliente.post("/api/documento/validar-xml?tipo=nfe", content=xxe, headers={"Content-Type": "application/xml"})
+    assert r.status_code == 400
+    assert "DOCTYPE" in r.json()["detail"]
+    assert not oficial["validar"].called
+
+
+def test_xml_acima_de_1_mib_volta_413(cliente, oficial):
+    r = cliente.post("/api/documento/validar-xml?tipo=nfe", content=b"<a>" + b"x" * (1024 * 1024) + b"</a>",
+                     headers={"Content-Type": "application/xml"})
+    assert r.status_code == 413
+    assert not oficial["validar"].called
+
+
+@pytest.mark.parametrize("recibo", [{}, {"entrada": {"data": "ontem"}, "versoes": {}, "hash": "x"}, {"entrada": "texto"}])
+def test_reproduzir_recibo_malformado_volta_422_e_nao_500(cliente, recibo):
+    r = cliente.post("/api/simulacoes/reproduzir", json={"recibo": recibo})
+    assert r.status_code == 422
+    assert "recibo" in r.json()["detail"].lower()
+
+
+@pytest.mark.parametrize("valor", ["1e999999", "10000000000000.00", "1000.005", "-0"])
+def test_valor_fora_do_formato_da_nota_e_recusado(cliente, valor):
+    """vProd na NF-e tem até 13 dígitos inteiros e 2 decimais. Sem limite, 1e999999 virava infinito no JSON."""
+    r = cliente.post("/api/simulacoes", json={**BEM, "valor": valor})
+    assert r.status_code == 422 if valor != "-0" else r.status_code == 200
+
+
+def test_tributo_atual_com_tres_casas_e_recusado(cliente):
+    assert cliente.post("/api/simulacoes", json={**BEM, "tributos_atuais": {"icms": "1.005"}}).status_code == 422
