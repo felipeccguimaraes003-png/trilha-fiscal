@@ -37,6 +37,8 @@ class AliquotasEntrada(BaseModel):
 # Valores monetários no formato da NF-e (vProd: até 13 dígitos inteiros e 2 decimais).
 Dinheiro = Annotated[Decimal, Field(max_digits=15, decimal_places=2, lt=Decimal("10000000000000"))]
 TAMANHO_MAXIMO_XML = 1024 * 1024  # a SEFAZ recusa mensagens de NF-e acima de 500 KB; 1 MiB sobra
+SEM_CACHE = "no-cache"
+CACHE_FIXO = "public, max-age=31536000, immutable"
 
 
 class TributosAtuaisEntrada(BaseModel):
@@ -238,7 +240,10 @@ def criar_app(pacote: Pacote, calc: CalculadoraOficial, *, relogio: Callable[[],
                 raise HTTPException(404)
             arquivo = (raiz / caminho).resolve()
             if caminho and arquivo.is_file() and raiz in arquivo.parents:
-                return FileResponse(arquivo)
-            return FileResponse(raiz / "index.html")
+                # O Vite põe hash no nome de tudo em assets/: o arquivo nunca muda, pode ficar em cache.
+                fixo = caminho.startswith("assets/")
+                return FileResponse(arquivo, headers={"Cache-Control": CACHE_FIXO if fixo else SEM_CACHE})
+            # O index aponta para os assets da versão atual: revalida sempre, senão uma atualização não chega ao navegador.
+            return FileResponse(raiz / "index.html", headers={"Cache-Control": SEM_CACHE})
 
     return app
