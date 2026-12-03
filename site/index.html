@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trilha Fiscal · da operação à nota</title>
+    <meta name="description" content="IBS e CBS explicados passo a passo, calculados pela calculadora oficial da Receita Federal rodando no seu computador. Projeto educacional e não oficial." />
+    <meta property="og:title" content="Trilha Fiscal · da operação à nota" />
+    <meta property="og:description" content="IBS e CBS explicados passo a passo, com a calculadora oficial da Receita Federal rodando no seu computador." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="telas/inicio-desktop.png" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fontes/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="largura topo">
+      <a class="marca" href="#" aria-label="Trilha Fiscal, início da página">
+        <svg class="marca-losango" width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><polygon points="24,2 46,24 24,46 2,24" fill="var(--amarelo)" stroke="var(--preto)" stroke-width="2.5"></polygon><path d="M11 30 L19 24 L25 28 L35 17" fill="none" stroke="var(--preto)" stroke-width="3" stroke-linecap="square"></path><polygon points="35,12 40,17 35,22 30,17" fill="var(--verde)" stroke="var(--preto)" stroke-width="2"></polygon></svg>
+        <div><strong>Trilha Fiscal</strong><span>IBS e CBS explicados</span></div>
+      </a>
+      <a class="botao botao-contorno" href="https://github.com/felipeccguimaraes003-png/trilha-fiscal">Ver no GitHub</a>
+    </header>
+
+    <main id="conteudo">
+      <section class="largura hero" aria-labelledby="titulo">
+        <div class="hero-texto">
+          <p class="rotulo chamada">Reforma Tributária · IBS e CBS</p>
+          <h1 id="titulo">Da operação <span class="linha-2">à nota.</span></h1>
+          <p class="anotacao">Responda uma pergunta por vez. A Trilha só calcula quando tem o que precisa, e mostra de onde veio cada regra.</p>
+          <div class="acoes">
+            <a class="botao" href="#instalar">Usar no meu computador <span class="seta" aria-hidden="true">→</span></a>
+            <a class="botao botao-papel" href="#telas">Ver as telas</a>
+          </div>
+          <p class="aviso-local">Esta página é uma vitrine. A Trilha roda no seu computador, com a calculadora oficial da Receita Federal. Nada do que você digita sai da sua máquina.</p>
+        </div>
+        <svg viewBox="0 0 560 440" class="hero-ilustracao" aria-hidden="true" focusable="false"><defs><pattern id="h-r0" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="7" height="7" fill="var(--amarelo)"></rect><line x1="0" y1="0" x2="0" y2="7" stroke="var(--verde)" stroke-width="4.2"></line></pattern><pattern id="hf-r0" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><rect width="5" height="5" fill="var(--amarelo)"></rect><line x1="0" y1="0" x2="0" y2="5" stroke="var(--verde)" stroke-width="1.6"></line></pattern><clipPath id="r-r0"><polygon points="280,22 520,232 280,420 40,232"></polygon></clipPath></defs><g fill="none" stroke="var(--azul)" stroke-width="3.2" stroke-linecap="round"><path d="M0 250 C 60 236, 120 264, 180 250 S 300 234, 360 250 S 480 264, 560 246"></path><path d="M0 265 C 60 247, 120 279, 180 265 S 300 249, 360 265 S 480 279, 560 261" opacity="0.955"></path><path d="M0 280 C 60 258, 120 294, 180 280 S 300 264, 360 280 S 480 294, 560 276" opacity="0.91"></path><path d="M0 295 C 60 281, 120 309, 180 295 S 300 279, 360 295 S 480 309, 560 291" opacity="0.865"></path><path d="M0 310 C 60 292, 120 324, 180 310 S 300 294, 360 310 S 480 324, 560 306" opacity="0.82"></path><path d="M0 325 C 60 303, 120 339, 180 325 S 300 309, 360 325 S 480 339, 560 321" opacity="0.775"></path><path d="M0 340 C 60 326, 120 354, 180 340 S 300 324, 360 340 S 480 354, 560 336" opacity="0.73"></path><path d="M0 355 C 60 337, 120 369, 180 355 S 300 339, 360 355 S 480 369, 560 351" opacity="0.685"></path><path d="M0 370 C 60 348, 120 384, 180 370 S 300 354, 360 370 S 480 384, 560 366" opacity="0.64"></path><path d="M0 385 C 60 371, 120 399, 180 385 S 300 369, 360 385 S 480 399, 560 381" opacity="0.595"></path><path d="M0 400 C 60 382, 120 414, 180 400 S 300 384, 360 400 S 480 414, 560 396" opacity="0.55"></path><path d="M455 214 c 18 -30 52 -34 70 -12 c -22 -6 -40 4 -44 22 c 18 -10 36 -6 44 8" stroke-width="2.6"></path><path d="M30 220 c 20 -24 50 -24 64 -4 c -18 -4 -32 4 -36 18" stroke-width="2.6"></path></g><polygon points="280,22 520,232 280,420 40,232" fill="var(--amarelo)"></polygon><g clip-path="url(#r-r0)"><path d="M40 300 L120 210 L165 236 L230 150 L270 190 L330 112 L392 186 L430 160 L520 260 L520 440 L40 440 Z" fill="url(#hf-r0)"></path><path d="M120 210 L165 236 L230 150 L270 190 L330 112 L392 186 L430 160" fill="none" stroke="var(--verde)" stroke-width="3" stroke-linejoin="round"></path><path d="M40 330 C 120 270, 180 300, 240 286 C 300 272, 340 300, 400 288 C 450 278, 490 300, 520 296 L520 440 L40 440 Z" fill="url(#h-r0)"></path><g fill="var(--verde)"><circle cx="96" cy="318" r="14"></circle><circle cx="108" cy="324" r="11"></circle><circle cx="85" cy="325" r="10"></circle><rect x="94.5" y="330" width="3" height="16"></rect></g><g fill="var(--verde)"><circle cx="140" cy="300" r="14"></circle><circle cx="152" cy="306" r="11"></circle><circle cx="129" cy="307" r="10"></circle><rect x="138.5" y="312" width="3" height="16"></rect></g><g fill="var(--verde)"><circle cx="206" cy="306" r="14"></circle><circle cx="218" cy="312" r="11"></circle><circle cx="195" cy="313" r="10"></circle><rect x="204.5" y="318" width="3" height="16"></rect></g><g fill="var(--verde)"><circle cx="356" cy="304" r="14"></circle><circle cx="368" cy="310" r="11"></circle><circle cx="345" cy="311" r="10"></circle><rect x="354.5" y="316" width="3" height="16"></rect></g><g fill="var(--verde)"><circle cx="420" cy="296" r="14"></circle><circle cx="432" cy="302" r="11"></circle><circle cx="409" cy="303" r="10"></circle><rect x="418.5" y="308" width="3" height="16"></rect></g><g fill="var(--verde)"><circle cx="470" cy="312" r="14"></circle><circle cx="482" cy="318" r="11"></circle><circle cx="459" cy="319" r="10"></circle><rect x="468.5" y="324" width="3" height="16"></rect></g><path d="M150 412 C 190 372, 170 350, 230 336 S 300 318, 290 268" fill="none" stroke="var(--preto)" stroke-width="4" stroke-dasharray="10 8"></path><polygon points="150,395 159,404 150,413 141,404" fill="var(--preto)"></polygon><polygon points="222,329 231,338 222,347 213,338" fill="var(--preto)"></polygon><polygon points="288,267 297,276 288,285 279,276" fill="var(--preto)"></polygon></g><g transform="translate(262 120) rotate(6)"><path d="M0 0 H92 V128 l-9.2 -8 -9.2 8 -9.2 -8 -9.2 8 -9.2 -8 -9.2 8 -9.2 -8 -9.2 8 -9.2 -8 -9.2 8 Z" fill="var(--papel)" stroke="var(--preto)" stroke-width="3"></path><rect x="10" y="12" width="50" height="9" fill="var(--preto)"></rect><line x1="10" x2="82" y1="34" y2="34" stroke="var(--preto)" stroke-width="3"></line><line x1="10" x2="66" y1="46" y2="46" stroke="var(--preto)" stroke-width="3"></line><line x1="10" x2="82" y1="58" y2="58" stroke="var(--preto)" stroke-width="3"></line><line x1="10" x2="66" y1="70" y2="70" stroke="var(--preto)" stroke-width="3"></line><rect x="10" y="84" width="72" height="22" fill="var(--verde)" stroke="var(--preto)" stroke-width="2.5"></rect><path d="M16 96 l7 6 l12 -13" fill="none" stroke="var(--preto)" stroke-width="3.2" stroke-linecap="square"></path><line x1="42" x2="74" y1="95" y2="95" stroke="var(--preto)" stroke-width="3"></line></g><polygon points="280,22 520,232 280,420 40,232" fill="none" stroke="var(--preto)" stroke-width="4"></polygon></svg>
+      </section>
+
+      <section class="secao" aria-labelledby="titulo-como">
+        <div class="largura">
+          <div class="secao-cabeca">
+            <p class="rotulo">Como funciona</p>
+            <h2 id="titulo-como">Três passos, nenhum chute.</h2>
+            <p>A partir de 2026, IBS e CBS começam a aparecer nas notas fiscais. Antes de qualquer conta, é preciso saber onde a operação acontece, qual documento usar e o que sai da base. A Trilha faz essas perguntas com você.</p>
+          </div>
+          <ol class="passos">
+            <li class="passo">
+              <span class="numero" aria-hidden="true">01</span>
+              <h3>Responda</h3>
+              <p>Uma pergunta por vez, só o que for necessário. Embaixo de cada uma, o porquê, com o artigo da lei. Enquanto falta resposta, não há cálculo.</p>
+            </li>
+            <li class="passo">
+              <span class="numero" aria-hidden="true">02</span>
+              <h3>Confira a base</h3>
+              <p>A calculadora oficial da Receita Federal (versão 1.7.3) faz a conta no seu computador. A Trilha refaz tudo por fora e mostra se bate.</p>
+            </li>
+            <li class="passo">
+              <span class="numero" aria-hidden="true">03</span>
+              <h3>Leve para a nota</h3>
+              <p>O resultado em reais e em frases, a memória de cálculo, o trecho do XML validado no esquema oficial e um recibo para refazer o cálculo depois.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="secao" id="telas" aria-labelledby="titulo-telas">
+        <div class="largura">
+          <div class="secao-cabeca">
+            <p class="rotulo">As telas</p>
+            <h2 id="titulo-telas">Feita para entender, não só para calcular.</h2>
+          </div>
+          <div class="telas">
+            <article class="tela">
+              <figure><img src="telas/inicio-desktop.png" width="1280" height="720" loading="lazy" alt="Tela inicial da Trilha: título 'Da operação à nota.', os três passos e a ilustração em losango"></figure>
+              <div class="tela-texto">
+                <p class="rotulo">01 · Início</p>
+                <h3>Comece por um exemplo</h3>
+                <p>Cinco operações prontas para explorar, ou "Começar do zero":</p>
+                <ul>
+                  <li>notebook vendido a uma empresa;</li>
+                  <li>mensalidade escolar com redução de 60%;</li>
+                  <li>venda no balcão a consumidor final;</li>
+                  <li>2027, com alíquotas informadas;</li>
+                  <li>uma nota autorizada em homologação.</li>
+                </ul>
+              </div>
+            </article>
+            <article class="tela">
+              <figure><img src="telas/pergunta-desktop.png" width="1280" height="720" loading="lazy" alt="Pergunta sobre ICMS, PIS e Cofins destacados, com o motivo em destaque e o painel 'O que a Trilha já sabe' ao lado"></figure>
+              <div class="tela-texto">
+                <p class="rotulo">02 · Perguntas</p>
+                <h3>Uma de cada vez, com o porquê</h3>
+                <p>Os losangos mostram o progresso. O painel ao lado acompanha tudo o que a Trilha já concluiu: o local da operação, o documento sugerido, a cobertura e as regras vigentes na data, cada uma com a lei citada.</p>
+              </div>
+            </article>
+            <article class="tela">
+              <figure><img src="telas/resultado-desktop.png" width="1280" height="720" loading="lazy" alt="Resultado: R$ 0,19 de IBS e CBS sobre R$ 18,78, com as abas Negócio, Técnico, Documento e Recibo"></figure>
+              <div class="tela-texto">
+                <p class="rotulo">03 · Resultado</p>
+                <h3>O total em tamanho de cartaz</h3>
+                <p>Quatro abas, para quatro leitores:</p>
+                <ul>
+                  <li><strong>Negócio:</strong> em frases;</li>
+                  <li><strong>Técnico:</strong> códigos, memória e a conferência independente;</li>
+                  <li><strong>Documento:</strong> o XML validado, e a conferência de um XML seu, lido só no navegador;</li>
+                  <li><strong>Recibo:</strong> as versões e um hash para reproduzir.</li>
+                </ul>
+              </div>
+            </article>
+            <article class="tela">
+              <figure><img src="telas/cobertura-desktop.png" width="1280" height="720" loading="lazy" alt="Tela de cobertura com o filtro de Goiânia e a NFS-e marcada como parcial"></figure>
+              <div class="tela-texto">
+                <p class="rotulo">04 · Cobertura</p>
+                <h3>Diz o que não sabe</h3>
+                <p>Cada documento fiscal, em cada lugar: <strong>coberto</strong>, <strong>parcial</strong> ou <strong>pendente de fonte</strong>. Quando não existe fonte oficial lida, a Trilha não inventa regra municipal. Ela avisa.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao" aria-labelledby="titulo-conta">
+        <div class="largura">
+          <div class="secao-cabeca">
+            <p class="rotulo">Conferido com uma nota real</p>
+            <h2 id="titulo-conta">Bate com a nota, centavo a centavo.</h2>
+            <p>Uma NF-e autorizada em ambiente de homologação, divulgada publicamente como exemplo (emitente e destinatário fictícios). A Trilha chega aos mesmos valores do item da nota.</p>
+          </div>
+          <div class="conta">
+            <div class="total" role="group" aria-label="Resultado da Trilha para a nota de homologação">
+              <span class="rotulo">Calculado pelo componente oficial</span>
+              <span class="grande">R$ 0,19</span>
+              <span class="sobre">de IBS e CBS sobre R$ 18,78</span>
+            </div>
+            <figure class="passo-a-passo">
+              <dl>
+                <div><dt>Valor da operação</dt><dd>R$ 22,90</dd></div>
+                <div><dt>ICMS destacado (sai da base na transição)</dt><dd>− R$ 4,12</dd></div>
+                <div><dt>Base do IBS e da CBS</dt><dd>R$ 18,78</dd></div>
+                <div><dt>CBS a 0,9% (alíquota de teste de 2026)</dt><dd>R$ 0,17</dd></div>
+                <div><dt>IBS estadual a 0,1%</dt><dd>R$ 0,02</dd></div>
+                <div class="soma"><dt>Total de IBS e CBS</dt><dd>R$ 0,19</dd></div>
+              </dl>
+            </figure>
+          </div>
+          <p class="nota-fonte anotacao">Achado no caminho: o total do grupo IBSCBSTot dessa mesma nota não é a soma do item. A Trilha passou a conferir isso em qualquer XML que você abrir.</p>
+        </div>
+      </section>
+
+      <section class="secao" aria-labelledby="titulo-testes">
+        <div class="largura">
+          <div class="secao-cabeca">
+            <p class="rotulo">Qualidade</p>
+            <h2 id="titulo-testes">Testada antes de mostrar.</h2>
+            <p>Só números de execuções reais. O relatório completo, com o que não foi testado, está no repositório.</p>
+          </div>
+          <div class="numeros">
+            <div class="numero-card"><strong>100%</strong><p>de linhas e ramos cobertos no núcleo e na API, em 268 testes Python.</p></div>
+            <div class="numero-card"><strong>5</strong><p>perfis no teste de ponta a ponta: Chromium, Firefox, WebKit e dois celulares emulados.</p></div>
+            <div class="numero-card"><strong>0</strong><p>violações de acessibilidade (WCAG 2.2 AA, com contraste) nas telas e abas testadas.</p></div>
+            <div class="numero-card"><strong>12</strong><p>defeitos achados e corrigidos, cada um registrado com a forma como foi encontrado.</p></div>
+          </div>
+          <ul class="ressalvas">
+            <li>WebKit é o motor do Safari, não o Safari da Apple; os celulares são emulados.</li>
+            <li>Não houve teste com leitor de tela real, só com a árvore de acessibilidade.</li>
+            <li>O CI do GitHub roda os testes Python, os de interface e os testes contra a calculadora oficial a cada mudança.</li>
+          </ul>
+          <div class="acoes" style="margin-top: 1.6rem">
+            <a class="botao botao-papel" href="https://github.com/felipeccguimaraes003-png/trilha-fiscal/blob/main/relatorios/testes.md">Ler o relatório de testes</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao" id="instalar" aria-labelledby="titulo-instalar">
+        <div class="largura">
+          <div class="secao-cabeca">
+            <p class="rotulo">Usar no seu computador</p>
+            <h2 id="titulo-instalar">Três comandos e um navegador.</h2>
+            <p>Windows, macOS ou Linux. Você só precisa do Docker: ele baixa e compila a calculadora oficial da Receita Federal na sua máquina.</p>
+          </div>
+          <div class="instalar">
+            <div class="terminal" role="group" aria-label="Comandos para instalar">
+              <div class="barra" aria-hidden="true"><span></span><span></span><span></span></div>
+<pre tabindex="0" role="region" aria-label="Comandos (role para o lado se a linha for longa)"><code><span class="comentario"># 1. baixar</span>
+<span class="prompt">$ </span>git clone https://github.com/felipeccguimaraes003-png/trilha-fiscal.git
+<span class="prompt">$ </span>cd trilha-fiscal
+
+<span class="comentario"># 2. ligar (a primeira vez leva alguns minutos)</span>
+<span class="prompt">$ </span>docker compose up --build
+
+<span class="comentario"># 3. abrir no navegador</span>
+http://localhost:8080</code></pre>
+            </div>
+            <div class="requisitos">
+              <ol>
+                <li>Instale o <strong>Docker Desktop</strong> (ou o Docker Engine no Linux) e abra-o.</li>
+                <li>Sem Git? Baixe o projeto pelo botão <strong>Code → Download ZIP</strong> no GitHub e abra o terminal na pasta.</li>
+                <li>Espere aparecer <code>Uvicorn running</code> e abra <strong>localhost:8080</strong>.</li>
+              </ol>
+              <p>O guia completo explica cada passo para quem nunca usou um terminal, com solução para os erros mais comuns.</p>
+              <div class="acoes">
+                <a class="botao" href="https://github.com/felipeccguimaraes003-png/trilha-fiscal#3-instalar-e-rodar-passo-a-passo">Abrir o guia passo a passo <span class="seta" aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao" aria-labelledby="titulo-nao">
+        <div class="largura">
+          <div class="secao-cabeca">
+            <p class="rotulo">Com honestidade</p>
+            <h2 id="titulo-nao">O que ela não é.</h2>
+          </div>
+          <ul class="nao-e">
+            <li><strong>Não é oficial</strong>Não tem vínculo com a Receita Federal, o Comitê Gestor do IBS, estados ou municípios. Usa a calculadora pública da Receita, mas não fala em nome de ninguém.</li>
+            <li><strong>Não é parecer</strong>Não garante conformidade fiscal e não substitui a leitura da lei nem um profissional. É para aprender e conferir.</li>
+            <li><strong>Não faz tudo</strong>Simples Nacional, Imposto Seletivo, créditos, split payment e regimes específicos ficam de fora. Tudo listado em "Fontes e limites".</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="largura rodape">
+      <svg viewBox="0 0 252 20" class="faixa-marcos" aria-hidden="true" focusable="false"><polygon points="10,1 19,10 10,19 1,10" fill="var(--amarelo)" stroke="var(--preto)" stroke-width="1.5"></polygon><polygon points="38,1 47,10 38,19 29,10" fill="var(--verde)" stroke="var(--preto)" stroke-width="1.5"></polygon><polygon points="66,1 75,10 66,19 57,10" fill="var(--azul)" stroke="var(--preto)" stroke-width="1.5"></polygon><polygon points="94,1 103,10 94,19 85,10" fill="var(--amarelo)" stroke="var(--preto)" stroke-width="1.5"></polygon><polygon points="122,1 131,10 122,19 113,10" fill="var(--verde)" stroke="var(--preto)" stroke-width="1.5"></polygon><polygon points="150,1 159,10 150,19 141,10" fill="var(--azul)" stroke="var(--preto)" stroke-width="1.5"></polygon><polygon points="178,1 187,10 178,19 169,10" fill="var(--amarelo)" stroke="var(--preto)" stroke-width="1.5"></polygon><polygon points="206,1 215,10 206,19 197,10" fill="var(--verde)" stroke="var(--preto)" stroke-width="1.5"></polygon><polygon points="234,1 243,10 234,19 225,10" fill="var(--azul)" stroke="var(--preto)" stroke-width="1.5"></polygon></svg>
+      <p>Ferramenta educacional, sem vínculo com a Receita Federal ou qualquer órgão público. Não garante conformidade fiscal nem substitui orientação profissional.</p>
+      <div class="links">
+        <a href="https://github.com/felipeccguimaraes003-png/trilha-fiscal">Código</a>
+        <a href="https://github.com/felipeccguimaraes003-png/trilha-fiscal/blob/main/docs/proposta.md">Proposta</a>
+        <a href="https://github.com/felipeccguimaraes003-png/trilha-fiscal/tree/main/docs/adr">Decisões (ADRs)</a>
+        <a href="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular">Calculadora oficial</a>
+        <a href="fontes/LICENCAS.txt">Licenças das fontes</a>
+      </div>
+      <p class="rotulo" style="color: var(--claro-suave)">Licença MIT · fontes Archivo, JetBrains Mono e Instrument Serif (SIL OFL 1.1)</p>
+      <p class="palavra-rodape" aria-hidden="true">Da operação à nota</p>
+    </footer>
+  </body>
+</html>

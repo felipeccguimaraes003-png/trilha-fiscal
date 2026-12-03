@@ -55,6 +55,14 @@ O que cobre:
 - **Leitor de tela (aproximação):** snapshot da árvore de acessibilidade (o que o leitor recebe) do cabeçalho, da navegação e da pergunta; as ilustrações ficam fora da árvore. **Não houve teste com leitor de tela real** (NVDA, VoiceOver, TalkBack).
 - **Layout:** nenhuma tela cria rolagem horizontal em nenhum perfil; o título do hero cabe na coluna; as três fontes carregam; os campos de valor têm altura de campo.
 
+### Vitrine (GitHub Pages)
+
+`e2e/testes/vitrine.spec.ts` roda contra a página estática de `site/` (com `VITRINE_URL`), nos mesmos cinco perfis: fontes, imagens, sem rolagem horizontal, janela na largura do aparelho, títulos cabendo, axe WCAG 2.2 AA com contraste e os links para o repositório e o guia. **45 passaram em 3 rodadas (15 × 3)**, depois de três correções achadas pelo perfil do iPhone emulado:
+
+- Com `grid-template-columns: 1fr` no celular, a linha longa do `git clone` esticava a coluna e o WebKit reduzia o zoom da página inteira (cada quadro levava cerca de 500 ms; num iPhone a página provavelmente abriria afastada). Agora `minmax(0, 1fr)`, e o teste exige que a janela fique na largura do aparelho.
+- Com `container-type` na página, a aba do WebKit em emulação de iPhone caía. Os títulos grandes passaram a usar unidades de tela.
+- A cor herdada só do `:root` às vezes saía preta no WebKit em modo iPhone (26 de 80 amostras); com a cor também no `body`, 0 de 80. **O app tem o mesmo padrão: 4 de 80 amostras pretas no mesmo perfil.** Fica como pendência.
+
 ## Defeitos encontrados nesta rodada
 
 | # | Onde | Defeito | Como foi achado | Correção |

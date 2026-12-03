@@ -6,6 +6,8 @@
 
 O cálculo é feito pela **calculadora oficial da Receita Federal**, que roda dentro do seu computador. Nada do que você digita sai da sua máquina.
 
+**Quer só dar uma olhada antes de instalar?** Veja a vitrine: **https://felipeccguimaraes003-png.github.io/trilha-fiscal/** (uma página com as telas e o passo a passo; a simulação em si roda no seu computador).
+
 > [!IMPORTANT]
 > Ferramenta **educacional e não oficial**. Não tem vínculo com a Receita Federal, o Comitê Gestor do IBS, estados ou municípios, e não garante conformidade fiscal. Use para aprender e conferir, não como parecer.
 
