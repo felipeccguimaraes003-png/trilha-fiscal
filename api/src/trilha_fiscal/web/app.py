@@ -57,24 +57,33 @@ class OperacaoEntrada(BaseModel):
     regime: Literal["regular", "simples-nacional"] | None = None
     natureza: Literal["bem", "servico"] | None = None
     categoria_servico: Literal["geral", "transporte-carga", "transporte-passageiros", "comunicacao", "energia-eletrica"] | None = None
-    situacao_local: str | None = None
+    situacao_local: str | None = Field(None, max_length=40)
     presencial: bool | None = None
     destinatario: Literal["contribuinte", "consumidor-final"] | None = None
     descricao: str | None = Field(None, max_length=200)
-    ncm: str | None = None
-    nbs: str | None = None
-    cst: str | None = None
-    cclasstrib: str | None = None
+    # NCM e NBS curtas viram pergunta de novo na trilha; o limite só barra lixo.
+    ncm: str | None = Field(None, max_length=8)
+    nbs: str | None = Field(None, max_length=9)
+    # cClassTrib entra no caminho da URL do componente oficial: só 6 dígitos.
+    cst: str | None = Field(None, pattern=r"^\d{3}$")
+    cclasstrib: str | None = Field(None, pattern=r"^\d{6}$")
     valor: Dinheiro | None = None
     origem: LocalEntrada = LocalEntrada()
     destino: LocalEntrada = LocalEntrada()
     prestacao: LocalEntrada = LocalEntrada()
-    documento: str | None = None
+    documento: str | None = Field(None, max_length=20)
     aliquotas: AliquotasEntrada | None = None
     tributos_atuais: TributosAtuaisEntrada | None = None
 
     def para_operacao(self):
         return operacao_de_dict(self.model_dump(mode="json"))
+
+
+class Erro(BaseModel):
+    detail: str
+
+
+RECUSA = {400: {"model": Erro, "description": "Pedido recusado (JSON malformado ou dado fora do que a Trilha conhece)"}}
 
 
 class Comparacao(BaseModel):
@@ -89,7 +98,7 @@ class PedidoGrupoXml(BaseModel):
 
 def criar_app(pacote: Pacote, calc: CalculadoraOficial, *, relogio: Callable[[], datetime],
               interface: Path | None = None) -> FastAPI:
-    app = FastAPI(title="Trilha Fiscal", version=__version__,
+    app = FastAPI(responses=RECUSA, title="Trilha Fiscal", version=__version__,
                   description="Da operação à nota: simulação explicada de IBS e CBS sobre o componente oficial da Receita Federal.")
 
     @app.exception_handler(CalculadoraIndisponivel)
@@ -138,6 +147,9 @@ def criar_app(pacote: Pacote, calc: CalculadoraOficial, *, relogio: Callable[[],
 
     @app.get("/api/classificacoes")
     def classificacoes(data: date | None = None, documento: str | None = None, q: str | None = None) -> list[dict[str, Any]]:
+        conhecidos = [d["id"] for d in pacote.documentos]
+        if documento and documento not in conhecidos:
+            raise HTTPException(400, f"Documento desconhecido. Use um destes: {', '.join(conhecidos)}.")
         sigla = pacote.documento(documento)["sigla_classificacao"] if documento else None
         termo = (q or "").casefold()
         saida = []
@@ -180,7 +192,7 @@ def criar_app(pacote: Pacote, calc: CalculadoraOficial, *, relogio: Callable[[],
                 raise ValueError("faltam 'versoes' ou 'hash'")
             operacao = OperacaoEntrada.model_validate(recibo["entrada"]).para_operacao()
         except (KeyError, TypeError, ValueError) as erro:
-            raise HTTPException(422, f"Recibo inválido: não é um recibo da Trilha ({erro.__class__.__name__}).") from erro
+            raise HTTPException(400, f"Recibo inválido: não é um recibo da Trilha ({erro.__class__.__name__}).") from erro
         novo = simular(operacao, pacote, calc, agora=relogio())
         mesmas_versoes = novo["versoes"] == recibo["versoes"]
         mesmo_resultado = novo["resultado"] == recibo.get("resultado")
@@ -200,7 +212,7 @@ def criar_app(pacote: Pacote, calc: CalculadoraOficial, *, relogio: Callable[[],
             raise HTTPException(400, f"O componente oficial não gera o grupo do tipo '{pedido.tipo}'. Gera: {', '.join(tipos)}.")
         return calc.grupo_xml(pedido.requisicao_oficial, pedido.tipo) | {"versao_nt": tipos[pedido.tipo]["versaoNotaTecnica"]}
 
-    @app.post("/api/documento/validar-xml")
+    @app.post("/api/documento/validar-xml", responses={413: {"model": Erro, "description": "XML acima de 1 MiB"}})
     async def validar_xml(request: Request, tipo: str, subtipo: Literal["grupo", "nota"] = "grupo") -> dict[str, Any]:
         corpo = bytearray()
         async for pedaco in request.stream():
