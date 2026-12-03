@@ -1,6 +1,6 @@
 # ADR 0005: Visual sóbrio, sem identidade de órgão público
 
-- Status: aceita (02/12/2026)
+- Status: substituída na parte visual pela [ADR 0007](0007-identidade-neo-brutalista.md) em 03/12/2026. As regras sobre órgão público, aviso e status com texto continuam valendo.
 
 ## Decisão
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trilha-fiscal"
-version = "0.1.0"
+version = "0.2.0"
 description = "Trilha Fiscal: da operação à nota. Simulação explicada de IBS e CBS sobre o componente oficial da Receita Federal."
 requires-python = ">=3.12"
 license = { text = "MIT" }

@@ -101,15 +101,15 @@ Regras do fluxo:
 - Leitura de XML no navegador, com validação opcional no componente local.
 - Matriz de cobertura com o piloto de Goiânia.
 
-**Fora do MVP** (está em `dados/escopo.json` e aparece na tela "Fontes e limites"): Simples Nacional, Imposto Seletivo, tributos atuais (PIS, Cofins, ICMS, ISS), créditos, split payment, cashback, regimes específicos, geração da nota inteira, importação em lote (CSV) e MDF-e.
+**Fora do MVP** (está em `dados/escopo.json` e aparece na tela "Fontes e limites"): Simples Nacional, Imposto Seletivo, cálculo dos tributos atuais (PIS, Cofins, ICMS, ISS; os valores destacados entram só para sair da base do IBS e da CBS, calculada pelo componente oficial), créditos, split payment, cashback, regimes específicos, geração da nota inteira, importação em lote (CSV) e MDF-e.
 
 ---
 
 ## 5. Matriz de cobertura
 
-A matriz é gerada do pacote `2026.12.02-1` pela mesma função que serve a tela "Cobertura". Os status possíveis são: **coberto**, **parcial**, **pendente de fonte** e **fora do escopo**. A busca de regra vai do município para a UF e daí para a regra geral. Uma combinação sem regra no pacote fica "pendente de fonte".
+A matriz é gerada do pacote `2026.12.03-1` pela mesma função que serve a tela "Cobertura". Os status possíveis são: **coberto**, **parcial**, **pendente de fonte** e **fora do escopo**. A busca de regra vai do município para a UF e daí para a regra geral. Uma combinação sem regra no pacote fica "pendente de fonte".
 
-#### Regra geral (todo o país), em 02/12/2026
+#### Regra geral (todo o país), em 03/12/2026
 
 | Documento | calculo | classificacao | leiaute-xml | trilha | regras-locais |
 |---|---|---|---|---|---|
@@ -123,13 +123,13 @@ A matriz é gerada do pacote `2026.12.02-1` pela mesma função que serve a tela
 | NF3e | ✅ coberto | ✅ coberto | ◐ parcial | ◐ parcial | ❔ pendente de fonte |
 | NFCom | ✅ coberto | ✅ coberto | ❔ pendente de fonte | ◐ parcial | ❔ pendente de fonte |
 
-#### Piloto Goiânia/GO (IBGE 5208707), em 02/12/2026
+#### Piloto Goiânia/GO (IBGE 5208707), em 03/12/2026
 
 | Documento | calculo | classificacao | leiaute-xml | trilha | regras-locais |
 |---|---|---|---|---|---|
 | NF-e | ✅ coberto | ✅ coberto | ✅ coberto | ✅ coberto | – fora do escopo |
 | NFC-e | ✅ coberto | ✅ coberto | ✅ coberto | ✅ coberto | – fora do escopo |
-| NFS-e | ✅ coberto | ✅ coberto | ◐ parcial | ◐ parcial | ❔ pendente de fonte |
+| NFS-e | ✅ coberto | ✅ coberto | ◐ parcial | ◐ parcial | ◐ parcial |
 | CT-e | ✅ coberto | ✅ coberto | ◐ parcial | ◐ parcial | ❔ pendente de fonte |
 | CT-e OS | ✅ coberto | ✅ coberto | ❔ pendente de fonte | ◐ parcial | ❔ pendente de fonte |
 | MDF-e | – fora do escopo | ❔ pendente de fonte | – fora do escopo | ❔ pendente de fonte | ❔ pendente de fonte |
@@ -143,7 +143,7 @@ A matriz é gerada do pacote `2026.12.02-1` pela mesma função que serve a tela
 - **NFC-e · regras-locais** (fora-escopo, regra geral): Regras estaduais da NFC-e não entram no MVP.
 - **NFS-e · leiaute-xml** (parcial, regra geral): O componente oficial 1.7.3 valida o XML da NFS-e, mas não gera o grupo.
 - **NFS-e · trilha** (parcial, regra geral): Para serviço, a pessoa escolhe qual inciso do art. 11 descreve a situação; a Trilha não deduz sozinha.
-- **NFS-e · regras-locais** (pendente-fonte, regra municipio): Piloto Goiânia: fontes divergem sobre o emissor municipal em 2026. Fica pendente até confirmar no documento oficial da prefeitura.
+- **NFS-e · regras-locais** (parcial, regra municipio): Piloto Goiânia. Confirmado na FAQ oficial: a NFS-e segue o leiaute ABRASF 2.04, é emitida em emissor de mercado (a prefeitura não tem emissor próprio) e o XML vai para o SGISS. Falta: a FAQ não diz se nem quando o leiaute municipal recebe o grupo IBS/CBS. O grupo que a Trilha mostra segue o padrão nacional e serve de referência, não como o XML aceito pelo SGISS.
 - **CT-e · leiaute-xml** (parcial, regra geral): O componente oficial gera e valida o grupo; a Trilha ainda não mostra esse XML.
 - **CT-e · trilha** (parcial, regra geral): A Trilha sugere o documento e aplica o art. 11, VII; campos próprios do CT-e ficam para depois.
 - **CT-e · regras-locais** (pendente-fonte, regra nenhuma): Nenhuma fonte oficial confirmada no pacote para esta combinação.
@@ -165,7 +165,7 @@ A matriz é gerada do pacote `2026.12.02-1` pela mesma função que serve a tela
 - **NFCom · trilha** (parcial, regra geral): A Trilha sugere o documento e aplica o art. 11, IX quando a pessoa confirma que é serviço por meio físico.
 - **NFCom · regras-locais** (pendente-fonte, regra nenhuma): Nenhuma fonte oficial confirmada no pacote para esta combinação.
 
-O piloto de Goiânia ainda não tem nenhuma regra local "coberta". É de propósito: a única fonte local localizada (FAQ da NFS-e da prefeitura, março de 2026) não foi lida e confirmada. Ver [ADR 0006](adr/0006-goiania-pendente-de-fonte.md).
+A NFS-e de Goiânia passou de "pendente de fonte" a **parcial** em 03/12/2026, depois da leitura da FAQ oficial da prefeitura: o que ela confirma e o que ela não diz estão no motivo acima. Os outros municípios de Goiás continuam "pendente de fonte". Ver [ADR 0006](adr/0006-goiania-pendente-de-fonte.md).
 
 ---
 
@@ -210,8 +210,9 @@ Decisões registradas em `docs/adr/`:
 | [0002](adr/0002-sem-banco-de-dados-no-mvp.md) | Sem PostgreSQL no MVP; regras em JSON versionado |
 | [0003](adr/0003-hash-canonico.md) | Hash sobre JSON canônico |
 | [0004](adr/0004-interface-servida-pela-api.md) | Interface construída e servida pela API |
-| [0005](adr/0005-visual-sobrio.md) | Visual sóbrio, sem identidade de órgão público |
-| [0006](adr/0006-goiania-pendente-de-fonte.md) | Regra local sem fonte lida fica "pendente de fonte" |
+| [0005](adr/0005-visual-sobrio.md) | Sem identidade de órgão público (a parte visual foi substituída pela 0007) |
+| [0006](adr/0006-goiania-pendente-de-fonte.md) | Regra local sem fonte lida fica "pendente de fonte" (Goiânia virou parcial em 03/12) |
+| [0007](adr/0007-identidade-neo-brutalista.md) | Identidade neo-brutalista sobre preto |
 
 ---
 
@@ -272,7 +273,9 @@ Cada critério aponta para o teste que o verifica.
 | RF13 | Grupo XML oficial | O grupo da NF-e e da NFC-e gerado pelo componente passa no esquema oficial | `test_oficial_ao_vivo.py` |
 | RF14 | Comparação | A diferença B − A aparece por tributo e no total | `Comparar.test.tsx`, `test_simulacao.py` |
 | RF15 | Erros claros | Componente fora do ar → 503 com instrução; entrada recusada → 502 com os erros oficiais | `test_api.py` |
-| RF16 | Acessibilidade | Sem violações do axe nas telas; abas navegáveis por teclado; status com texto além da cor | `App.test.tsx`, `Simular.test.tsx` |
+| RF16 | Acessibilidade | Sem violações do axe (WCAG 2.2 AA, com contraste) em Chromium, Firefox, WebKit e celular; abas navegáveis por teclado; tabelas largas roláveis pelo teclado; status com texto além da cor | `App.test.tsx`, `Simular.test.tsx`, `e2e/testes/acessibilidade.spec.ts` |
+| RF17 | Tributos atuais fora da base | Para NF-e, NFC-e e NFS-e, a Trilha pergunta ICMS (ou ISS), PIS e Cofins destacados e pede a base ao componente oficial (base de cálculo unificada); soma maior ou igual ao valor barra o cálculo; a nota pública de homologação (R$ 22,90 com R$ 4,12 de ICMS) dá vBC 18,78 e vCBS 0,17, como na nota | `test_trilha.py`, `test_simulacao.py`, `test_oficial_ao_vivo.py`, `e2e/testes/jornada.spec.ts` |
+| RF18 | Totais do XML | O leitor confere o grupo IBSCBSTot com a soma dos itens, em centavos, e avisa a divergência | `xml.test.ts`, `Simular.test.tsx`, `e2e/testes/jornada.spec.ts` |
 
 ---
 
@@ -319,7 +322,7 @@ Os números estão em `relatorios/testes.md`, só com o que foi executado.
 | Fase | Entrega | Critério para concluir |
 |---|---|---|
 | 0 (feita) | MVP desta versão | `docker compose up` e as suítes verdes |
-| 1 | Ler e confirmar a fonte de Goiânia (NFS-e); mostrar o grupo XML de CT-e, BP-e e NF3e | Células passam a "coberto" com fonte lida; testes ao vivo para os novos tipos |
+| 1 | Goiânia: confirmar em fonte oficial se e quando o leiaute ABRASF do SGISS recebe o grupo IBS/CBS (a FAQ lida em 03/12 não diz); mostrar o grupo XML de CT-e, BP-e e NF3e | A NFS-e de Goiânia passa de "parcial" a "coberto" com fonte lida; testes ao vivo para os novos tipos |
 | 2 | Importação de CSV no navegador (várias operações) e relatório de conferência em lote | Nada sai do navegador; teste com arquivo sintético |
 | 3 | Simples Nacional pelo componente oficial próprio | Contratos gravados e regressão, como no regime geral |
 | 4 | Alerta de nova versão do componente ou da base; rotina para regravar os contratos | Diferença entre versões revisada antes de atualizar |
@@ -347,7 +350,7 @@ Se o CI não estiver publicado, troque "com" por "desenvolvida com" e não cite 
 1. O problema: a reforma muda a nota a partir de 2026, e ninguém explica o porquê do número.
 2. A decisão mais importante: usar o componente oficial em vez de reimplementar o cálculo, e conferir a resposta dele de forma independente ([ADR 0001](adr/0001-componente-oficial-como-motor.md)).
 3. A prova: os testes ao vivo pegaram a ordem não determinística dos erros 422 do componente.
-4. A honestidade de produto: Goiânia fica "pendente de fonte" até a fonte ser lida.
+4. A honestidade de produto: Goiânia ficou "pendente de fonte" até a fonte ser lida; lida a FAQ, virou "parcial", com o que falta escrito.
 5. O próximo passo: a fase 1 do roteiro.
 
 **Cuidados:** não se apresentar como advogado, contador ou especialista certificado; falar em "simulação educacional". Sem dados pessoais, de clientes ou confidenciais no repositório.
