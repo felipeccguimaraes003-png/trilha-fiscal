@@ -10,7 +10,7 @@ from collections.abc import Callable
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -34,13 +34,18 @@ class AliquotasEntrada(BaseModel):
     ibs_mun: Decimal
 
 
+# Valores monetários no formato da NF-e (vProd: até 13 dígitos inteiros e 2 decimais).
+Dinheiro = Annotated[Decimal, Field(max_digits=15, decimal_places=2, lt=Decimal("10000000000000"))]
+TAMANHO_MAXIMO_XML = 1024 * 1024  # a SEFAZ recusa mensagens de NF-e acima de 500 KB; 1 MiB sobra
+
+
 class TributosAtuaisEntrada(BaseModel):
     """ICMS, PIS, Cofins e ISS destacados, em R$. O que não vier conta como zero."""
 
-    icms: Decimal = Field(Decimal(0), ge=0)
-    pis: Decimal = Field(Decimal(0), ge=0)
-    cofins: Decimal = Field(Decimal(0), ge=0)
-    iss: Decimal = Field(Decimal(0), ge=0)
+    icms: Annotated[Dinheiro, Field(ge=0)] = Decimal(0)
+    pis: Annotated[Dinheiro, Field(ge=0)] = Decimal(0)
+    cofins: Annotated[Dinheiro, Field(ge=0)] = Decimal(0)
+    iss: Annotated[Dinheiro, Field(ge=0)] = Decimal(0)
 
 
 class OperacaoEntrada(BaseModel):
@@ -60,7 +65,7 @@ class OperacaoEntrada(BaseModel):
     nbs: str | None = None
     cst: str | None = None
     cclasstrib: str | None = None
-    valor: Decimal | None = None
+    valor: Dinheiro | None = None
     origem: LocalEntrada = LocalEntrada()
     destino: LocalEntrada = LocalEntrada()
     prestacao: LocalEntrada = LocalEntrada()
@@ -170,11 +175,17 @@ def criar_app(pacote: Pacote, calc: CalculadoraOficial, *, relogio: Callable[[],
 
     @app.post("/api/simulacoes/reproduzir")
     def reproduzir(recibo: dict[str, Any] = Body(..., embed=True)) -> dict[str, Any]:
-        novo = simular(operacao_de_dict(recibo["entrada"]), pacote, calc, agora=relogio())
+        try:
+            if not isinstance(recibo.get("versoes"), dict) or not isinstance(recibo.get("hash"), str):
+                raise ValueError("faltam 'versoes' ou 'hash'")
+            operacao = OperacaoEntrada.model_validate(recibo["entrada"]).para_operacao()
+        except (KeyError, TypeError, ValueError) as erro:
+            raise HTTPException(422, f"Recibo inválido: não é um recibo da Trilha ({erro.__class__.__name__}).") from erro
+        novo = simular(operacao, pacote, calc, agora=relogio())
         mesmas_versoes = novo["versoes"] == recibo["versoes"]
-        mesmo_resultado = novo["resultado"] == recibo["resultado"]
+        mesmo_resultado = novo["resultado"] == recibo.get("resultado")
         aviso = None
-        if not mesmas_versoes and recibo["versoes"]["calculadora"]:
+        if not mesmas_versoes and recibo["versoes"].get("calculadora"):
             aviso = (f"O recibo foi feito com {recibo['versoes']['calculadora']['imagem']} e o pacote {recibo['versoes']['pacote']['versao']}. "
                      "Para reproduzir exatamente, suba essa imagem e esse pacote.")
         return {"mesmas_versoes": mesmas_versoes, "mesmo_resultado": mesmo_resultado, "aviso": aviso,
@@ -191,7 +202,18 @@ def criar_app(pacote: Pacote, calc: CalculadoraOficial, *, relogio: Callable[[],
 
     @app.post("/api/documento/validar-xml")
     async def validar_xml(request: Request, tipo: str, subtipo: Literal["grupo", "nota"] = "grupo") -> dict[str, Any]:
-        return calc.validar_xml((await request.body()).decode("utf-8"), tipo, subtipo)
+        corpo = bytearray()
+        async for pedaco in request.stream():
+            corpo += pedaco
+            if len(corpo) > TAMANHO_MAXIMO_XML:
+                raise HTTPException(413, "XML acima de 1 MiB. Uma NF-e sozinha não passa de 500 KB.")
+        try:
+            xml = corpo.decode("utf-8")
+        except UnicodeDecodeError as erro:
+            raise HTTPException(400, "O XML precisa estar em UTF-8, como os documentos fiscais eletrônicos.") from erro
+        if "<!DOCTYPE" in xml.upper():
+            raise HTTPException(400, "XML com DOCTYPE não é aceito: documento fiscal eletrônico não usa DOCTYPE.")
+        return calc.validar_xml(xml, tipo, subtipo)
 
     # --- interface -----------------------------------------------------------------------------------
 
