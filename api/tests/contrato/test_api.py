@@ -252,6 +252,22 @@ def test_serve_a_interface_quando_ela_foi_construida(pacote, oficial, tmp_path: 
     calc.fechar()
 
 
+def test_index_nao_fica_em_cache_e_os_assets_com_hash_ficam(pacote, oficial, tmp_path: Path):
+    # Achado: depois de atualizar a Trilha, o navegador seguia com o index.html antigo (sem Cache-Control) e,
+    # por ele, com o CSS antigo. O index precisa ser revalidado; os assets têm hash no nome e podem ficar.
+    (tmp_path / "index.html").write_text("<!doctype html><title>Trilha</title>", encoding="utf-8")
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "index-abc123.css").write_text("body{}", encoding="utf-8")
+    (tmp_path / "favicon.svg").write_text("<svg/>", encoding="utf-8")
+    calc = CalculadoraOficial(BASE)
+    with TestClient(criar_app(pacote, calc, relogio=lambda: AGORA, interface=tmp_path)) as c:
+        assert c.get("/").headers["cache-control"] == "no-cache"
+        assert c.get("/simular").headers["cache-control"] == "no-cache"
+        assert c.get("/assets/index-abc123.css").headers["cache-control"] == "public, max-age=31536000, immutable"
+        assert c.get("/favicon.svg").headers["cache-control"] == "no-cache"
+    calc.fechar()
+
+
 def test_tributo_atual_negativo_e_recusado_na_entrada(cliente):
     r = cliente.post("/api/simulacoes", json={**BEM, "tributos_atuais": {"icms": "-1"}})
     assert r.status_code == 422
