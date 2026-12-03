@@ -21,6 +21,7 @@ from trilha_fiscal.nucleo.dominio import (
     Natureza,
     Operacao,
     Regime,
+    TributosAtuais,
 )
 from trilha_fiscal.nucleo.trilha import avaliar
 
@@ -41,6 +42,7 @@ VENDA_BEM = Operacao(
     valor=Decimal("1000.00"),
     cst="000",
     cclasstrib="000001",
+    tributos_atuais=TributosAtuais(),
 )
 
 SERVICO_EDUCACAO = Operacao(
@@ -56,6 +58,7 @@ SERVICO_EDUCACAO = Operacao(
     valor=Decimal("1200.00"),
     cst="200",
     cclasstrib="200028",
+    tributos_atuais=TributosAtuais(),
 )
 
 
@@ -497,3 +500,57 @@ def test_documento_sugerido_explica_o_motivo(pacote):
     sugestao = avaliar(VENDA_BEM, pacote, CLASS_000001).documentos_sugeridos[0]
     assert sugestao.documento == "nfe"
     assert len(sugestao.texto) > 20
+
+
+# --- tributos atuais fora da base (transição) ------------------------------------------------------
+# Achado com uma NF-e autorizada em homologação: R$ 22,90 de produto, R$ 4,12 de ICMS e vBC do IBS/CBS
+# de R$ 18,78. A base não é o valor digitado: o componente oficial tira ICMS, ISS, PIS e Cofins.
+
+
+def test_nfe_pergunta_icms_pis_e_cofins_destacados(pacote):
+    a = avaliar(replace(VENDA_BEM, tributos_atuais=None), pacote, CLASS_000001)
+    pergunta = next(p for p in a.perguntas if p.campo == "tributos_atuais")
+    assert "ICMS, PIS e Cofins" in pergunta.texto
+    assert "componente oficial" in pergunta.motivo
+    assert [o["valor"] for o in pergunta.opcoes] == ["icms", "pis", "cofins"]
+
+
+def test_nfse_pergunta_iss_pis_e_cofins_e_nao_icms(pacote):
+    a = avaliar(replace(SERVICO_EDUCACAO, tributos_atuais=None), pacote, CLASS_200028)
+    pergunta = next(p for p in a.perguntas if p.campo == "tributos_atuais")
+    assert "ISS, PIS e Cofins" in pergunta.texto
+    assert [o["valor"] for o in pergunta.opcoes] == ["iss", "pis", "cofins"]
+
+
+def test_tributos_atuais_so_sao_perguntados_depois_do_valor_e_do_documento(pacote):
+    a = avaliar(replace(VENDA_BEM, tributos_atuais=None, valor=None), pacote, CLASS_000001)
+    assert "tributos_atuais" not in campos(a)
+    a = avaliar(Operacao(), pacote, None)
+    assert "tributos_atuais" not in campos(a)
+
+
+def test_tributos_atuais_que_somam_o_valor_inteiro_barram(pacote):
+    op = replace(VENDA_BEM, valor=Decimal("100.00"), tributos_atuais=TributosAtuais(icms=Decimal("60"), pis=Decimal("40")))
+    a = avaliar(op, pacote, CLASS_000001)
+    impedimento = next(i for i in a.impedimentos if i.codigo == "tributos-atuais-invalidos")
+    assert "menor que o valor da operação" in impedimento.texto
+    assert impedimento.fontes == ["calc-rr"]
+
+
+def test_tributo_atual_negativo_barra(pacote):
+    op = replace(VENDA_BEM, tributos_atuais=TributosAtuais(icms=Decimal("-0.01")))
+    assert "tributos-atuais-invalidos" in codigos(avaliar(op, pacote, CLASS_000001))
+
+
+def test_tributos_atuais_abaixo_do_valor_seguem(pacote):
+    op = replace(VENDA_BEM, valor=Decimal("100.00"), tributos_atuais=TributosAtuais(icms=Decimal("99.99")))
+    assert avaliar(op, pacote, CLASS_000001).pronta
+
+
+def test_documento_sem_base_oficial_usa_o_valor_e_avisa_a_hipotese(pacote):
+    op = replace(SERVICO_EDUCACAO, categoria_servico=CategoriaServico.TRANSPORTE_CARGA, situacao_local=None,
+                 destino=ANAPOLIS, tributos_atuais=None)
+    a = avaliar(op, pacote, CLASS_200028)
+    assert a.documento == "cte"
+    assert "tributos_atuais" not in campos(a)
+    assert any("informe-o já sem ICMS, ISS, PIS e Cofins" in h for h in a.hipoteses)

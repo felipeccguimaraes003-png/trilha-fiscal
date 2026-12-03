@@ -1,0 +1,28 @@
+{
+  "gravado_em": "2026-12-03T05:35:57+00:00",
+  "calculadora": {
+    "versaoApp": "1.7.3",
+    "versaoDb": "V0074"
+  },
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/base-calculo/base-calculo-unificada",
+    "corpo": {
+      "anoFatoGerador": 2026,
+      "tipoDocumento": 55,
+      "natureza": "BEM",
+      "vProd": 1000.0,
+      "vICMS": 0,
+      "vPIS": 0,
+      "vCOFINS": 0
+    }
+  },
+  "status": 200,
+  "cabecalhos": {},
+  "resposta": {
+    "avisos": [],
+    "baseIS": 1000.0,
+    "baseRG": 1000.0,
+    "baseSN": 1000.0
+  }
+}

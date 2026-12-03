@@ -10,12 +10,20 @@ import pytest
 
 from tests.conftest import contrato
 from tests.unidade.test_trilha import CLASS_000001, CLASS_200028, SERVICO_EDUCACAO, VENDA_BEM
-from trilha_fiscal.nucleo.dominio import AliquotasInformadas, Local, Operacao
+from trilha_fiscal.nucleo.dominio import (
+    AliquotasInformadas,
+    CategoriaServico,
+    Destinatario,
+    Local,
+    Operacao,
+    TributosAtuais,
+)
 from trilha_fiscal.nucleo.simulacao import (
     AVISO_LEGAL,
     comparar,
     interpretar,
     montar_requisicao,
+    montar_requisicao_base,
     operacao_de_dict,
     operacao_para_dict,
     simular,
@@ -29,8 +37,10 @@ VERSAO = contrato("versao")["resposta"]
 class PortaFalsa:
     """Faz o papel do componente oficial com respostas gravadas dele."""
 
-    def __init__(self, resposta: dict | None = None, classificacoes: dict | None = None):
+    def __init__(self, resposta: dict | None = None, classificacoes: dict | None = None, base: dict | None = None):
         self.resposta = resposta
+        self.base = base
+        self.pedidos_base: list[tuple[str, dict]] = []
         self.classificacoes = classificacoes if classificacoes is not None else {"000001": CLASS_000001, "200028": CLASS_200028}
         self.requisicoes: list[dict] = []
 
@@ -43,6 +53,13 @@ class PortaFalsa:
 
     def versao(self) -> dict:
         return VERSAO
+
+    def base_calculo(self, documento: str, corpo: dict) -> dict:
+        """Sem resposta gravada, devolve a base sem dedução nenhuma (o valor informado)."""
+        self.pedidos_base.append((documento, corpo))
+        if self.base is not None:
+            return self.base
+        return {"baseRG": corpo.get("vProd", corpo.get("vServ")), "avisos": []}
 
     def nome_municipio(self, uf: str, codigo: int) -> str | None:
         return {5208707: "Goiânia", 5201108: "Anápolis"}.get(codigo)
@@ -379,3 +396,97 @@ def test_visao_tecnica_mostra_os_numeros_de_cada_etapa_e_do_xml(pacote):
 def test_servico_explica_que_a_situacao_escolhida_define_o_local(pacote):
     sensibilidade = simular(SERVICO_EDUCACAO, pacote, PortaFalsa(RESP_EDUCACAO), agora=AGORA)["explicacao"]["sensibilidade"]
     assert "situacao_local" in {s["parametro"] for s in sensibilidade}
+
+
+# --- base de cálculo pelo componente oficial ---------------------------------------------------------
+
+
+def test_corpo_da_base_da_nfe_segue_o_contrato_oficial(pacote):
+    op = replace(VENDA_BEM, valor=Decimal("22.90"), tributos_atuais=TributosAtuais(icms=Decimal("4.12")))
+    av = avaliar(op, pacote, CLASS_000001)
+    documento, corpo = montar_requisicao_base(op, av)
+    gravado = contrato("base-nfe-2026-nota-publica")["requisicao"]
+    assert gravado["caminho"] == "/base-calculo/base-calculo-unificada"
+    assert documento == "nfe"
+    assert corpo == {**gravado["corpo"], "vPIS": 0.0, "vCOFINS": 0.0}
+
+
+def test_corpo_da_base_da_nfce_usa_o_modelo_65(pacote):
+    op = replace(VENDA_BEM, presencial=True, destinatario=Destinatario.CONSUMIDOR_FINAL)
+    av = avaliar(op, pacote, CLASS_000001)
+    documento, corpo = montar_requisicao_base(op, av)
+    assert (documento, corpo["tipoDocumento"], corpo["natureza"]) == ("nfce", 65, "BEM")
+
+
+def test_corpo_da_base_da_nfse_segue_o_contrato_oficial(pacote):
+    op = replace(SERVICO_EDUCACAO, tributos_atuais=TributosAtuais(iss=Decimal("60"), pis=Decimal("7.8"), cofins=Decimal("36")))
+    av = avaliar(op, pacote, CLASS_200028)
+    documento, corpo = montar_requisicao_base(op, av)
+    gravado = contrato("base-nfse-2026")["requisicao"]
+    assert gravado["caminho"] == "/base-calculo/base-calculo-unificada-nfse"
+    assert (documento, corpo) == ("nfse", gravado["corpo"])
+
+
+def test_documento_sem_base_oficial_nao_monta_corpo(pacote):
+    op = replace(SERVICO_EDUCACAO, categoria_servico=CategoriaServico.TRANSPORTE_CARGA, situacao_local=None,
+                 destino=Local(uf="GO", municipio=5201108), tributos_atuais=None)
+    av = avaliar(op, pacote, CLASS_200028)
+    assert av.pronta and av.documento == "cte"
+    assert montar_requisicao_base(op, av) is None
+
+
+def test_nota_publica_de_homologacao_bate_com_a_trilha(pacote):
+    """NF-e autorizada (cStat 100) em homologação, divulgada como exemplo: a Trilha chega ao mesmo vBC,
+    vCBS, vIBSUF e vIBSMun que estão no item da nota."""
+    op = replace(VENDA_BEM, data=date(2026, 11, 6), ncm="60033000", valor=Decimal("22.90"), presencial=False,
+                 destinatario=Destinatario.CONSUMIDOR_FINAL, documento="nfe",
+                 origem=Local(uf="SP", municipio=3550308), destino=Local(uf="SP", municipio=3550308),
+                 tributos_atuais=TributosAtuais(icms=Decimal("4.12")))
+    porta = PortaFalsa(contrato("calculo-2026-nota-publica")["resposta"], base=contrato("base-nfe-2026-nota-publica")["resposta"])
+    recibo = simular(op, pacote, porta, agora=AGORA)
+    assert porta.requisicoes[0]["itens"][0]["baseCalculo"] == 18.78
+    t = recibo["resultado"]["tributos"]
+    assert (t["CBS"]["base"], t["CBS"]["valor"], t["IBS estadual"]["valor"], t["IBS municipal"]["valor"]) == ("18.78", "0.17", "0.02", "0.00")
+    assert recibo["conferencia"]["ok"]
+
+
+def test_recibo_guarda_o_pedido_e_a_resposta_da_base(pacote):
+    porta = PortaFalsa(RESP_BEM, base=contrato("base-nfe-2026-sem-tributos")["resposta"])
+    recibo = simular(VENDA_BEM, pacote, porta, agora=AGORA)
+    assert recibo["requisicao_base"] == {"documento": "nfe", "corpo": porta.pedidos_base[0][1]}
+    assert recibo["resposta_base"] == contrato("base-nfe-2026-sem-tributos")["resposta"]
+
+
+def test_hash_cobre_a_resposta_da_base_quando_ela_existe(pacote):
+    import hashlib, json as _json
+    porta = PortaFalsa(RESP_BEM, base=contrato("base-nfe-2026-sem-tributos")["resposta"])
+    recibo = simular(VENDA_BEM, pacote, porta, agora=AGORA)
+    doc = {"entrada": recibo["entrada"], "versoes": recibo["versoes"], "resposta_oficial": recibo["resposta_oficial"],
+           "resposta_base": recibo["resposta_base"]}
+    canonico = _json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    assert recibo["hash"] == hashlib.sha256(canonico).hexdigest()
+
+
+def test_avisos_do_componente_sobre_a_base_viram_hipoteses(pacote):
+    op = replace(VENDA_BEM, data=date(2027, 3, 10), aliquotas=AliquotasInformadas(Decimal("8.8"), Decimal("0.05"), Decimal("0.05")),
+                 tributos_atuais=TributosAtuais(icms=Decimal("10"), pis=Decimal("1.65"), cofins=Decimal("7.6")), valor=Decimal("100"))
+    porta = PortaFalsa(_so_item("calculo-2027-aliquota-informada", 0), base=contrato("base-nfce-2027-pis-ignorado")["resposta"])
+    recibo = simular(op, pacote, porta, agora=AGORA)
+    assert any("vPIS não compõe as bases para o ano 2027" in h for h in recibo["hipoteses"])
+
+
+def test_explicacao_mostra_de_onde_veio_a_base(pacote):
+    op = replace(VENDA_BEM, valor=Decimal("22.90"), tributos_atuais=TributosAtuais(icms=Decimal("4.12")))
+    porta = PortaFalsa(RESP_BEM, base=contrato("base-nfe-2026-nota-publica")["resposta"])
+    explicacao = simular(op, pacote, porta, agora=AGORA)["explicacao"]
+    passo = next(e for e in explicacao["tecnico"]["etapas"] if e["passo"] == "Base de cálculo")
+    assert "22.90" in passo["como"] and "ICMS 4.12" in passo["como"]
+    assert "componente oficial" in passo["como"]
+
+
+def test_tributos_atuais_vao_e_voltam_do_dicionario():
+    op = replace(VENDA_BEM, tributos_atuais=TributosAtuais(icms=Decimal("4.12"), pis=Decimal("0.5")))
+    d = operacao_para_dict(op)
+    assert d["tributos_atuais"] == {"icms": "4.12", "pis": "0.5", "cofins": "0", "iss": "0"}
+    assert operacao_de_dict(d) == op
+    assert operacao_de_dict({**d, "tributos_atuais": None}).tributos_atuais is None

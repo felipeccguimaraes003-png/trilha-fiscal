@@ -108,14 +108,40 @@ CASOS: list[tuple[str, str, str, object]] = [
             "itens": [ITEM_BEM_2026],
         },
     ),
+    # Base de cálculo pelo componente oficial: ICMS, ISS, PIS e Cofins saem da base na transição.
+    # "nota-publica" usa os números de uma NF-e de homologação divulgada como exemplo (emitente e
+    # destinatário fictícios): R$ 22,90 de produto e R$ 4,12 de ICMS. Nenhum dado real de cliente.
+    ("base-nfe-2026-nota-publica", "POST", "/base-calculo/base-calculo-unificada",
+     {"anoFatoGerador": 2026, "tipoDocumento": 55, "natureza": "BEM", "vProd": 22.90, "vICMS": 4.12}),
+    ("base-nfe-2026-sem-tributos", "POST", "/base-calculo/base-calculo-unificada",
+     {"anoFatoGerador": 2026, "tipoDocumento": 55, "natureza": "BEM", "vProd": 1000.00, "vICMS": 0, "vPIS": 0, "vCOFINS": 0}),
+    ("base-nfce-2027-pis-ignorado", "POST", "/base-calculo/base-calculo-unificada",
+     {"anoFatoGerador": 2027, "tipoDocumento": 65, "natureza": "BEM", "vProd": 100.00, "vICMS": 10, "vPIS": 1.65, "vCOFINS": 7.6}),
+    ("base-nfse-2026", "POST", "/base-calculo/base-calculo-unificada-nfse",
+     {"anoFatoGerador": 2026, "opSimpNac": "1", "situacao": "comum", "vServ": 1200.00, "vISSQN": 60, "vPIS": 7.8, "vCOFINS": 36}),
+    ("base-tipo-documento-invalido", "POST", "/base-calculo/base-calculo-unificada",
+     {"anoFatoGerador": 2026, "tipoDocumento": 57, "natureza": "SERVICO", "vProd": 100.00}),
+    (
+        "calculo-2026-nota-publica",
+        "POST",
+        "/observabilidade/regime-geral",
+        {
+            "id": "contrato-nota-publica", "versao": "1.0.0",
+            "dhFatoGerador": "2026-11-06T12:00:00-03:00", "municipio": 3550308, "uf": "SP",
+            "itens": [{"numero": 1, "ncm": "60033000", "cst": "000", "cClassTrib": "000001",
+                       "baseCalculo": 18.78, "quantidade": 1, "unidade": "UN"}],
+        },
+    ),
 ]
 
 
-def gravar(base: str) -> None:
+def gravar(base: str, apenas: set[str] | None = None) -> None:
     DESTINO.mkdir(parents=True, exist_ok=True)
     with httpx.Client(base_url=base, timeout=30) as cliente:
         versao = cliente.get("/dados-abertos/versao").json()
         for nome, metodo, caminho, corpo in CASOS:
+            if apenas and nome not in apenas:
+                continue
             resposta = cliente.request(metodo, caminho, json=corpo)
             try:
                 conteudo: object = resposta.json()
@@ -134,6 +160,8 @@ def gravar(base: str) -> None:
             )
             print(f"{resposta.status_code} {nome}")
 
+        if apenas:
+            return
         # XML: gera o grupo a partir do regime geral e valida no XSD oficial.
         rg = json.loads((DESTINO / "regime-geral-2026-goiania.json").read_text(encoding="utf-8"))["resposta"]
         xml = cliente.post("/xml/generate", params={"tipo": "nfe"}, json=rg)
@@ -150,4 +178,5 @@ def gravar(base: str) -> None:
 
 
 if __name__ == "__main__":
-    gravar(sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8089/api/calculadora")
+    # python tools/gravar_contratos.py URL [nome ...]  grava só os contratos nomeados
+    gravar(sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8089/api/calculadora", set(sys.argv[2:]) or None)

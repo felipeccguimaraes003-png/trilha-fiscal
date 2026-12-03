@@ -1,0 +1,31 @@
+{
+  "gravado_em": "2026-12-03T05:35:57+00:00",
+  "calculadora": {
+    "versaoApp": "1.7.3",
+    "versaoDb": "V0074"
+  },
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/base-calculo/base-calculo-unificada",
+    "corpo": {
+      "anoFatoGerador": 2027,
+      "tipoDocumento": 65,
+      "natureza": "BEM",
+      "vProd": 100.0,
+      "vICMS": 10,
+      "vPIS": 1.65,
+      "vCOFINS": 7.6
+    }
+  },
+  "status": 200,
+  "cabecalhos": {},
+  "resposta": {
+    "avisos": [
+      "Campo vPIS não compõe as bases para o ano 2027 (vigência 2026–2026) e foi ignorado no cálculo",
+      "Campo vCOFINS não compõe as bases para o ano 2027 (vigência 2026–2026) e foi ignorado no cálculo"
+    ],
+    "baseIS": 90.0,
+    "baseRG": 90.0,
+    "baseSN": 100.0
+  }
+}

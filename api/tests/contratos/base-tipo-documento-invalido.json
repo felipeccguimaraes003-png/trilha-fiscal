@@ -1,0 +1,27 @@
+{
+  "gravado_em": "2026-12-03T05:35:57+00:00",
+  "calculadora": {
+    "versaoApp": "1.7.3",
+    "versaoDb": "V0074"
+  },
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/base-calculo/base-calculo-unificada",
+    "corpo": {
+      "anoFatoGerador": 2026,
+      "tipoDocumento": 57,
+      "natureza": "SERVICO",
+      "vProd": 100.0
+    }
+  },
+  "status": 400,
+  "cabecalhos": {},
+  "resposta": {
+    "detail": "Tipo de documento deve ser 55 (NF-e) ou 65 (NFC-e)",
+    "instance": "/api/calculadora/base-calculo/base-calculo-unificada",
+    "status": 400,
+    "title": "Campo inválido",
+    "type": "http://localhost/errors/campo-invalido",
+    "timestamp": "2026-12-03T05:35:57.151027971Z"
+  }
+}

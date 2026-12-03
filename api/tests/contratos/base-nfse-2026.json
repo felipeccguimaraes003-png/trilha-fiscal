@@ -1,0 +1,28 @@
+{
+  "gravado_em": "2026-12-03T05:35:57+00:00",
+  "calculadora": {
+    "versaoApp": "1.7.3",
+    "versaoDb": "V0074"
+  },
+  "requisicao": {
+    "metodo": "POST",
+    "caminho": "/base-calculo/base-calculo-unificada-nfse",
+    "corpo": {
+      "anoFatoGerador": 2026,
+      "opSimpNac": "1",
+      "situacao": "comum",
+      "vServ": 1200.0,
+      "vISSQN": 60,
+      "vPIS": 7.8,
+      "vCOFINS": 36
+    }
+  },
+  "status": 200,
+  "cabecalhos": {},
+  "resposta": {
+    "avisos": [],
+    "baseRG": 1096.2,
+    "baseSN": null,
+    "erros": []
+  }
+}
