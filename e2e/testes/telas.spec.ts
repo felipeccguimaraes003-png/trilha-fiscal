@@ -22,8 +22,9 @@ test('campos de tributos e de alíquotas têm altura de campo, não de caixa', a
   expect(botao).toBeLessThan(70);
 });
 
-// Achado pelo usuário: no hover, os cartões de exemplo coloridos ficavam pretos e o texto sumia (background: inherit vencia a cor do
-// cartão). Aqui o mouse passa por todo botão habilitado de cada tela e o contraste do texto com o fundo é medido com o hover ativo.
+// Achado pelo autor (Felipe) usando a tela: no hover, os cartões de exemplo coloridos ficavam pretos e o texto sumia
+// (background: inherit vencia a cor do cartão). Aqui o mouse passa por todo botão habilitado de cada tela e o contraste
+// do texto com o fundo é medido com o hover ativo.
 const contrasteNoHover = async (page: import('@playwright/test').Page) => {
   const botoes = page.locator('button:visible:not(:disabled)');
   const total = await botoes.count();

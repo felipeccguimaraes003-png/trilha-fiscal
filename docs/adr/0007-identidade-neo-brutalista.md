@@ -4,7 +4,7 @@
 
 ## Contexto
 
-O visual sóbrio da primeira versão funcionava, mas não tinha personalidade e não dizia "Brasil" sem recorrer a símbolos oficiais. O pedido foi uma identidade diferenciada: fundo preto, cores vivas que lembrem o Brasil, tipografia de cartaz com contraste forte de tamanhos, e tudo a serviço de entender o fluxo com facilidade. As referências (cartazes em gravura dentro de losangos, interface neo-brutalista) serviram de linguagem, não de material: nenhuma imagem delas foi usada.
+O visual sóbrio da primeira versão funcionava, mas não tinha personalidade e não dizia "Brasil" sem recorrer a símbolos oficiais. O autor quis uma identidade diferenciada: fundo preto, cores vivas que lembrem o Brasil, tipografia de cartaz com contraste forte de tamanhos, e tudo a serviço de entender o fluxo com facilidade. As referências (cartazes em gravura dentro de losangos, interface neo-brutalista) serviram de linguagem, não de material: nenhuma imagem delas foi usada.
 
 ## Decisão
 
