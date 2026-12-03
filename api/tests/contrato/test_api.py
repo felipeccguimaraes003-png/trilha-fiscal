@@ -290,9 +290,9 @@ def test_xml_acima_de_1_mib_volta_413(cliente, oficial):
 
 
 @pytest.mark.parametrize("recibo", [{}, {"entrada": {"data": "ontem"}, "versoes": {}, "hash": "x"}, {"entrada": "texto"}])
-def test_reproduzir_recibo_malformado_volta_422_e_nao_500(cliente, recibo):
+def test_reproduzir_recibo_malformado_volta_400_e_nao_500(cliente, recibo):
     r = cliente.post("/api/simulacoes/reproduzir", json={"recibo": recibo})
-    assert r.status_code == 422
+    assert r.status_code == 400
     assert "recibo" in r.json()["detail"].lower()
 
 
@@ -305,3 +305,40 @@ def test_valor_fora_do_formato_da_nota_e_recusado(cliente, valor):
 
 def test_tributo_atual_com_tres_casas_e_recusado(cliente):
     assert cliente.post("/api/simulacoes", json={**BEM, "tributos_atuais": {"icms": "1.005"}}).status_code == 422
+
+
+# --- achados do Schemathesis (fuzz pelo OpenAPI da própria API, 03/12/2026) --------------------------
+
+
+@pytest.mark.parametrize("documento", ["null", "0", "", "nfe2"])
+def test_classificacoes_com_documento_desconhecido_volta_400(cliente, documento):
+    r = cliente.get("/api/classificacoes", params={"documento": documento})
+    assert r.status_code == 400
+    assert "nfe" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("campo,valor", [
+    ("cclasstrib", "a" * 65000), ("cclasstrib", "../versao"), ("cclasstrib", "00000"), ("cclasstrib", "000001?x=1"),
+    ("cst", "0000"), ("ncm", "1" * 100), ("nbs", "1" * 100), ("situacao_local", "x" * 100), ("documento", "x" * 100),
+])
+def test_campos_de_codigo_com_formato_errado_voltam_422_sem_chamar_o_componente(cliente, oficial, campo, valor):
+    """Antes, a cClassTrib entrava sem validação no caminho da URL do componente: 65 mil caracteres davam
+    'URL too long' (500), e '../versao' mudava o endpoint chamado."""
+    antes = len(oficial.calls)
+    for rota in ("/api/trilha/avaliar", "/api/simulacoes"):
+        assert cliente.post(rota, json={**BEM, campo: valor}).status_code == 422
+    assert len(oficial.calls) == antes
+
+
+def test_ncm_curta_continua_virando_pergunta_e_nao_erro(cliente):
+    r = cliente.post("/api/trilha/avaliar", json={**BEM, "ncm": "123"}).json()
+    assert "ncm" in [p["campo"] for p in r["perguntas"]]
+
+
+def test_openapi_documenta_o_400_das_rotas_que_recusam_pedido(cliente):
+    caminhos = cliente.get("/openapi.json").json()["paths"]
+    for caminho, metodo in [("/api/classificacoes", "get"), ("/api/simulacoes/reproduzir", "post"),
+                            ("/api/documento/grupo-xml", "post"), ("/api/documento/validar-xml", "post"),
+                            ("/api/simulacoes", "post"), ("/api/trilha/avaliar", "post"), ("/api/simulacoes/comparar", "post")]:
+        assert "400" in caminhos[caminho][metodo]["responses"], caminho
+    assert "413" in caminhos["/api/documento/validar-xml"]["post"]["responses"]
