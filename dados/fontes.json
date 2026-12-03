@@ -138,13 +138,13 @@
     },
     {
       "id": "goiania-faq-nfse",
-      "titulo": "Prefeitura de Goiânia – perguntas frequentes sobre a NFS-e (março/2026)",
-      "orgao": "Prefeitura de Goiânia",
+      "titulo": "Prefeitura de Goiânia – Guia rápido e perguntas frequentes do SGISS e da NFS-e (publicado em março/2026)",
+      "orgao": "Prefeitura de Goiânia – Secretaria Municipal da Fazenda",
       "tipo": "orientacao",
       "url": "https://www.goiania.go.gov.br/wp-content/uploads/2026/03/FAQ_FINAL_V3.pdf",
-      "consultado_em": "2026-12-02",
-      "verificacao": "localizada",
-      "observacao": "Fontes secundárias divergem sobre o emissor municipal em 2026. Por isso a cobertura local de Goiânia fica 'pendente de fonte' até a leitura e confirmação."
+      "consultado_em": "2026-12-03",
+      "verificacao": "lida",
+      "observacao": "Lido por inteiro (16 páginas). Confirma: o SGISS opera desde 01/10/2025 e recebe e valida os XMLs de NFS-e no padrão ABRASF 2.04 (perguntas 1, 2 e 16); a prefeitura não tem emissor próprio desde 30/11/2025 (pergunta 2); código do município 5208707 (pergunta 4); base legal no Decreto nº 2.824/2025 (pergunta 5). O documento não trata do grupo IBS/CBS nem do padrão nacional."
     }
   ]
 }
