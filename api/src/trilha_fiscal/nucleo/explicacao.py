@@ -26,14 +26,16 @@ def _inteiro(valor: Decimal) -> str:
 
 
 def explicar(op: Operacao, av: Avaliacao, resultado: Any, pacote: Pacote,
-             classificacao: dict[str, Any], nome_local: str) -> dict[str, Any]:
+             classificacao: dict[str, Any], nome_local: str, *, base_oficial: bool = False) -> dict[str, Any]:
     tributos = resultado.tributos
     base = next(iter(tributos.values())).base
     oficial = resultado.estado == "CALCULADO"
     regra_local = av.local_operacao
 
     frases = [f"{nome}: {brl(t.valor)} ({pct(t.aliquota_efetiva)} sobre a base)." for nome, t in tributos.items()]
-    frases.append(f"Isso equivale a {pct(resultado.total / base * 100)} do valor da operação.")
+    frases.append(f"Isso equivale a {pct(resultado.total / op.valor * 100)} do valor da operação.")
+    if base_oficial and base != op.valor:
+        frases.append(f"A base ({brl(base)}) é menor que o valor ({brl(op.valor)}) porque tributos atuais destacados saem dela na transição.")
     frases.append(f"Local da operação: {nome_local}. {regra_local.texto} ({regra_local.dispositivo}).")
     reducoes = {t.reducao for t in tributos.values() if t.reducao}
     for reducao in sorted(reducoes):
@@ -43,8 +45,13 @@ def explicar(op: Operacao, av: Avaliacao, resultado: Any, pacote: Pacote,
             frases.append(f"{marco['texto']} (LC 214, {marco['dispositivo']}).")
 
     documento = pacote.documento(av.documento)
-    etapas = [{"passo": "Base de cálculo", "formula": "valor da operação", "resultado": str(base),
-               "fonte": f"LC 214, {pacote.regras['base']['dispositivo']}"}]
+    formula_base, fonte_base = "valor da operação", f"LC 214, {pacote.regras['base']['dispositivo']}"
+    if base_oficial:
+        t = op.tributos_atuais
+        partes = [f"{nome} {v}" for nome, v in (("ICMS", t.icms), ("ISS", t.iss), ("PIS", t.pis), ("Cofins", t.cofins)) if v]
+        formula_base = f"valor {op.valor}" + "".join(f" − {p}" for p in partes) + ", calculada pelo componente oficial (base de cálculo unificada)"
+        fonte_base = "Calculadora oficial (calc-rr)"
+    etapas = [{"passo": "Base de cálculo", "formula": formula_base, "resultado": str(base), "fonte": fonte_base}]
     for nome, t in tributos.items():
         de = ARTIGO[nome]
         etapas.append({"passo": f"Alíquota {de} {nome}", "formula": "componente oficial, vigente na data", "resultado": str(t.aliquota),
@@ -68,7 +75,7 @@ def explicar(op: Operacao, av: Avaliacao, resultado: Any, pacote: Pacote,
          "fonte": "Tabela cClassTrib do componente oficial"},
         {"parametro": "local", "efeito": "O IBS vai para o estado e o município do local da operação. Mudar o local muda quem recebe.",
          "fonte": "LC 214, art. 11"},
-        {"parametro": "valor", "efeito": "A base é o valor da operação: o tributo cresce na mesma proporção.",
+        {"parametro": "valor", "efeito": "A base é o valor da operação menos os tributos atuais destacados: o tributo cresce na mesma proporção.",
          "fonte": f"LC 214, {pacote.regras['base']['dispositivo']}"},
     ]
     if op.natureza is Natureza.BEM:

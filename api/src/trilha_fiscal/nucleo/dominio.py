@@ -48,6 +48,17 @@ class AliquotasInformadas:
 
 
 @dataclass(frozen=True)
+class TributosAtuais:
+    """Tributos atuais destacados na operação, em R$. Na transição eles saem da base do IBS e da CBS
+    (ICMS e ISS de 2026 a 2032, PIS e Cofins em 2026); quem decide o que sai é o componente oficial."""
+
+    icms: Decimal = Decimal(0)
+    pis: Decimal = Decimal(0)
+    cofins: Decimal = Decimal(0)
+    iss: Decimal = Decimal(0)
+
+
+@dataclass(frozen=True)
 class Operacao:
     data: date | None = None
     regime: Regime | None = None
@@ -67,6 +78,7 @@ class Operacao:
     prestacao: Local = field(default_factory=Local)
     documento: str | None = None
     aliquotas: AliquotasInformadas | None = None
+    tributos_atuais: TributosAtuais | None = None
 
 
 @dataclass(frozen=True)

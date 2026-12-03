@@ -18,8 +18,8 @@ from jsonschema import Draft202012Validator
 from tests.conftest import CONTRATOS, contrato
 from tests.unidade.test_trilha import CLASS_000001, CLASS_200028, SERVICO_EDUCACAO, VENDA_BEM
 from trilha_fiscal.adaptadores.oficial import CalculadoraIndisponivel, CalculadoraOficial, ErroCalculadora
-from trilha_fiscal.nucleo.dominio import AliquotasInformadas
-from trilha_fiscal.nucleo.simulacao import montar_requisicao
+from trilha_fiscal.nucleo.dominio import AliquotasInformadas, TributosAtuais
+from trilha_fiscal.nucleo.simulacao import montar_requisicao, montar_requisicao_base
 from trilha_fiscal.nucleo.trilha import avaliar
 
 BASE = "http://oficial.teste/api/calculadora"
@@ -70,7 +70,53 @@ def test_o_validador_do_esquema_pega_requisicao_errada():
     assert erros
 
 
+def _validador(nome: str, sem_enum_irmao: str | None = None) -> Draft202012Validator:
+    import copy
+    import json
+
+    componentes = copy.deepcopy(json.loads((CONTRATOS / "openapi.json").read_text(encoding="utf-8"))["openapi"]["components"])
+    if sem_enum_irmao:
+        componentes["schemas"][nome]["properties"][sem_enum_irmao].pop("enum")
+    return Draft202012Validator({"$ref": f"#/components/schemas/{nome}", "components": componentes})
+
+
+def test_pedido_de_base_da_nfe_segue_o_esquema_oficial(pacote):
+    op = replace(VENDA_BEM, tributos_atuais=TributosAtuais(icms=Decimal("4.12"), pis=Decimal("1"), cofins=Decimal("2")))
+    _, corpo = montar_requisicao_base(op, avaliar(op, pacote, CLASS_000001))
+    assert list(_validador("BaseCalculoUnificadaInput").iter_errors(corpo)) == []
+
+
+def test_pedido_de_base_da_nfse_segue_o_esquema_oficial(pacote):
+    """Achado no OpenAPI da 1.7.3: em BaseCalculoUnificadaNfseInput, opSimpNac tem um $ref para um enum
+    de inteiros (1 a 4) e, ao lado, um enum de textos ("1" a "4"). Nenhum valor satisfaz os dois. O
+    componente aceita os dois formatos; a Trilha manda o inteiro, que é o tipo referenciado."""
+    op = replace(SERVICO_EDUCACAO, tributos_atuais=TributosAtuais(iss=Decimal("60")))
+    _, corpo = montar_requisicao_base(op, avaliar(op, pacote, CLASS_200028))
+    assert list(_validador("BaseCalculoUnificadaNfseInput").iter_errors(corpo)) != []  # a contradição
+    assert list(_validador("BaseCalculoUnificadaNfseInput", sem_enum_irmao="opSimpNac").iter_errors(corpo)) == []
+
+
 # --- adaptador --------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("documento,rota,nome", [
+    ("nfe", "/base-calculo/base-calculo-unificada", "base-nfe-2026-nota-publica"),
+    ("nfce", "/base-calculo/base-calculo-unificada", "base-nfce-2027-pis-ignorado"),
+    ("nfse", "/base-calculo/base-calculo-unificada-nfse", "base-nfse-2026"),
+])
+def test_base_de_calculo_usa_a_rota_do_documento(oficial, calc, documento, rota, nome):
+    chamada = oficial.post(rota).mock(return_value=responder(nome))
+    corpo = contrato(nome)["requisicao"]["corpo"]
+    assert calc.base_calculo(documento, corpo) == contrato(nome)["resposta"]
+    assert chamada.calls.last.request.read() == httpx.Request("POST", "/", json=corpo).read()
+
+
+def test_base_recusada_pelo_componente_vira_erro(oficial, calc):
+    oficial.post("/base-calculo/base-calculo-unificada").mock(return_value=responder("base-tipo-documento-invalido"))
+    with pytest.raises(ErroCalculadora) as erro:
+        calc.base_calculo("nfe", contrato("base-tipo-documento-invalido")["requisicao"]["corpo"])
+    assert erro.value.status == 400
+    assert "55 (NF-e) ou 65 (NFC-e)" in erro.value.detalhe
 
 
 def test_versao(oficial, calc):

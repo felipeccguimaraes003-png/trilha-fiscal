@@ -1,5 +1,5 @@
 {
-  "gravado_em": "2026-12-03T05:35:57+00:00",
+  "gravado_em": "2026-12-03T05:40:27+00:00",
   "calculadora": {
     "versaoApp": "1.7.3",
     "versaoDb": "V0074"
@@ -9,7 +9,7 @@
     "caminho": "/base-calculo/base-calculo-unificada-nfse",
     "corpo": {
       "anoFatoGerador": 2026,
-      "opSimpNac": "1",
+      "opSimpNac": 1,
       "situacao": "comum",
       "vServ": 1200.0,
       "vISSQN": 60,

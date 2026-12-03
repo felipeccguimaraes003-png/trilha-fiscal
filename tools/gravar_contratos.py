@@ -118,7 +118,7 @@ CASOS: list[tuple[str, str, str, object]] = [
     ("base-nfce-2027-pis-ignorado", "POST", "/base-calculo/base-calculo-unificada",
      {"anoFatoGerador": 2027, "tipoDocumento": 65, "natureza": "BEM", "vProd": 100.00, "vICMS": 10, "vPIS": 1.65, "vCOFINS": 7.6}),
     ("base-nfse-2026", "POST", "/base-calculo/base-calculo-unificada-nfse",
-     {"anoFatoGerador": 2026, "opSimpNac": "1", "situacao": "comum", "vServ": 1200.00, "vISSQN": 60, "vPIS": 7.8, "vCOFINS": 36}),
+     {"anoFatoGerador": 2026, "opSimpNac": 1, "situacao": "comum", "vServ": 1200.00, "vISSQN": 60, "vPIS": 7.8, "vCOFINS": 36}),
     ("base-tipo-documento-invalido", "POST", "/base-calculo/base-calculo-unificada",
      {"anoFatoGerador": 2026, "tipoDocumento": 57, "natureza": "SERVICO", "vProd": 100.00}),
     (

@@ -11,6 +11,8 @@ from typing import Any
 import httpx
 
 ROTA_CALCULO = "/observabilidade/regime-geral"
+ROTA_BASE = {"nfse": "/base-calculo/base-calculo-unificada-nfse"}
+ROTA_BASE_PADRAO = "/base-calculo/base-calculo-unificada"
 
 
 class CalculadoraIndisponivel(Exception):
@@ -80,6 +82,10 @@ class CalculadoraOficial:
 
     def calcular(self, requisicao: dict[str, Any]) -> dict[str, Any]:
         return self._json("POST", ROTA_CALCULO, json=requisicao)
+
+    def base_calculo(self, documento: str, corpo: dict[str, Any]) -> dict[str, Any]:
+        """Base do IBS e da CBS calculada pelo componente oficial (tira ICMS, ISS, PIS e Cofins na transição)."""
+        return self._json("POST", ROTA_BASE.get(documento, ROTA_BASE_PADRAO), json=corpo)
 
     def tipos_xml(self) -> list[dict[str, Any]]:
         return self._json("GET", "/xml/generate")

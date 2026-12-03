@@ -39,6 +39,12 @@ def _calculo_por_item(request: httpx.Request) -> httpx.Response:
     return httpx.Response(200, json={"objetos": [{**objeto, "nObj": 1}], "total": {"tribCalc": total}})
 
 
+def _base_sem_deducao(request: httpx.Request) -> httpx.Response:
+    """Os exemplos dos testes de API não têm tributo atual destacado: a base é o próprio valor."""
+    corpo = json.loads(request.content)
+    return httpx.Response(200, json={"baseRG": corpo.get("vProd", corpo.get("vServ")), "avisos": []})
+
+
 def _classtrib(request: httpx.Request) -> httpx.Response:
     codigo = request.url.path.rsplit("/", 1)[-1]
     nome = f"classtrib-{codigo}"
@@ -54,6 +60,8 @@ def oficial():
         r.get("/dados-abertos/classificacoes-tributarias/cbs-ibs").mock(return_value=_gravado("classificacoes-cbs-ibs"))
         r.get(url__regex=r".*/class-trib/\d+.*").mock(side_effect=_classtrib)
         r.post("/observabilidade/regime-geral").mock(side_effect=_calculo_por_item)
+        r.post("/base-calculo/base-calculo-unificada").mock(side_effect=_base_sem_deducao)
+        r.post("/base-calculo/base-calculo-unificada-nfse").mock(side_effect=_base_sem_deducao)
         r.get("/xml/generate").mock(return_value=_gravado("xml-tipos-geracao"))
         r.post("/regime-geral").mock(return_value=_gravado("regime-geral-2026-goiania"))
         r.post("/xml/generate").mock(return_value=httpx.Response(200, text=(CONTRATOS / "xml-grupo-nfe-2026.xml").read_text(encoding="utf-8")))
@@ -242,3 +250,14 @@ def test_serve_a_interface_quando_ela_foi_construida(pacote, oficial, tmp_path: 
         assert "Trilha" in c.get("/simular").text  # rotas do front caem no index
         assert c.get("/api/nao-existe").status_code == 404
     calc.fechar()
+
+
+def test_tributo_atual_negativo_e_recusado_na_entrada(cliente):
+    r = cliente.post("/api/simulacoes", json={**BEM, "tributos_atuais": {"icms": "-1"}})
+    assert r.status_code == 422
+
+
+def test_simulacao_com_icms_manda_o_icms_para_a_base_oficial(cliente, oficial):
+    r = cliente.post("/api/simulacoes", json={**BEM, "tributos_atuais": {"icms": "180"}}).json()
+    assert r["requisicao_base"]["corpo"]["vICMS"] == 180.0
+    assert r["resposta_base"]["baseRG"] == 1000.0  # a rota falsa não deduz: confere só que a base veio do componente

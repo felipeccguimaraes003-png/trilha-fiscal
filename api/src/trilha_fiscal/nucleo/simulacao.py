@@ -25,10 +25,11 @@ from trilha_fiscal.nucleo.dominio import (
     Natureza,
     Operacao,
     Regime,
+    TributosAtuais,
 )
 from trilha_fiscal.nucleo.explicacao import explicar
 from trilha_fiscal.nucleo.pacote import Pacote
-from trilha_fiscal.nucleo.trilha import avaliar
+from trilha_fiscal.nucleo.trilha import BASE_OFICIAL, avaliar
 
 AVISO_LEGAL = (
     "Simulação educativa feita sobre o componente oficial da Receita Federal. Não é sistema oficial, não substitui "
@@ -60,6 +61,7 @@ class PortaCalculadora(Protocol):
 
     def classificacao(self, cclasstrib: str, data: date) -> dict[str, Any] | None: ...
     def calcular(self, requisicao: dict[str, Any]) -> dict[str, Any]: ...
+    def base_calculo(self, documento: str, corpo: dict[str, Any]) -> dict[str, Any]: ...
     def versao(self) -> dict[str, Any]: ...
     def nome_municipio(self, uf: str, codigo: int) -> str | None: ...
 
@@ -113,6 +115,8 @@ def operacao_para_dict(op: Operacao) -> dict[str, Any]:
             valor = {"uf": valor.uf, "municipio": valor.municipio}
         elif isinstance(valor, AliquotasInformadas):
             valor = {"cbs": str(valor.cbs), "ibs_uf": str(valor.ibs_uf), "ibs_mun": str(valor.ibs_mun)}
+        elif isinstance(valor, TributosAtuais):
+            valor = {"icms": str(valor.icms), "pis": str(valor.pis), "cofins": str(valor.cofins), "iss": str(valor.iss)}
         elif isinstance(valor, (date, Decimal)):
             valor = str(valor)
         d[campo.name] = valor
@@ -128,6 +132,7 @@ def operacao_de_dict(d: dict[str, Any]) -> Operacao:
         return Local(uf=bruto.get("uf"), municipio=bruto.get("municipio"))
 
     aliq = d.get("aliquotas")
+    trib = d.get("tributos_atuais")
     return Operacao(
         data=None if d.get("data") is None else date.fromisoformat(d["data"]),
         regime=enum(Regime, "regime"),
@@ -147,6 +152,7 @@ def operacao_de_dict(d: dict[str, Any]) -> Operacao:
         prestacao=local("prestacao"),
         documento=d.get("documento"),
         aliquotas=None if aliq is None else AliquotasInformadas(Decimal(str(aliq["cbs"])), Decimal(str(aliq["ibs_uf"])), Decimal(str(aliq["ibs_mun"]))),
+        tributos_atuais=None if trib is None else TributosAtuais(**{k: Decimal(str(trib.get(k, 0))) for k in ("icms", "pis", "cofins", "iss")}),
     )
 
 
@@ -157,7 +163,27 @@ def _canonico(doc: Any) -> bytes:
 # --- requisição e resposta oficiais ----------------------------------------------------------------
 
 
-def montar_requisicao(op: Operacao, av: Avaliacao, id_operacao: str) -> dict[str, Any]:
+MODELO = {"nfe": 55, "nfce": 65}
+
+
+def montar_requisicao_base(op: Operacao, av: Avaliacao) -> tuple[str, dict[str, Any]] | None:
+    """Pedido de base de cálculo ao componente oficial, ou None se ele não calcula a base deste documento."""
+    if av.documento not in BASE_OFICIAL or op.tributos_atuais is None:
+        return None
+    t = op.tributos_atuais
+    if av.documento == "nfse":
+        return "nfse", {"anoFatoGerador": op.data.year, "opSimpNac": 1, "situacao": "comum", "vServ": float(op.valor),
+                        "vISSQN": float(t.iss), "vPIS": float(t.pis), "vCOFINS": float(t.cofins)}
+    corpo: dict[str, Any] = {"anoFatoGerador": op.data.year, "tipoDocumento": MODELO[av.documento],
+                             "natureza": "BEM" if op.natureza is Natureza.BEM else "SERVICO", "vProd": float(op.valor)}
+    if op.natureza is Natureza.BEM:
+        corpo["vICMS"] = float(t.icms)
+    else:
+        corpo["vISSQN"] = float(t.iss)
+    return av.documento, corpo | {"vPIS": float(t.pis), "vCOFINS": float(t.cofins)}
+
+
+def montar_requisicao(op: Operacao, av: Avaliacao, id_operacao: str, base: Decimal | None = None) -> dict[str, Any]:
     if not av.pronta:
         raise ValueError("A avaliação não está pronta: ainda há perguntas ou impedimentos.")
     local = av.local_operacao.local
@@ -166,7 +192,7 @@ def montar_requisicao(op: Operacao, av: Avaliacao, id_operacao: str) -> dict[str
         item["ncm"] = op.ncm
     else:
         item["nbs"] = op.nbs
-    item |= {"cst": op.cst or op.cclasstrib[:3], "cClassTrib": op.cclasstrib, "baseCalculo": float(op.valor)}
+    item |= {"cst": op.cst or op.cclasstrib[:3], "cClassTrib": op.cclasstrib, "baseCalculo": float(op.valor if base is None else base)}
     if op.natureza is Natureza.BEM:
         item |= {"quantidade": 1, "unidade": "UN"}
     if av.tipo_resultado == "simulacao":
@@ -213,6 +239,8 @@ def simular(op: Operacao, pacote: Pacote, porta: PortaCalculadora, *, agora: dat
         "criado_em": agora.isoformat(),
         "entrada": entrada,
         "avaliacao": _avaliacao_para_dict(av),
+        "requisicao_base": None,
+        "resposta_base": None,
         "requisicao_oficial": None,
         "resposta_oficial": None,
         "resultado": None,
@@ -225,7 +253,16 @@ def simular(op: Operacao, pacote: Pacote, porta: PortaCalculadora, *, agora: dat
     }
     if av.pronta:
         id_operacao = "trilha-" + hashlib.sha256(_canonico(entrada)).hexdigest()[:16]
-        requisicao = montar_requisicao(op, av, id_operacao)
+        base = None
+        avisos_base: list[str] = []
+        pedido_base = montar_requisicao_base(op, av)
+        if pedido_base is not None:
+            documento, corpo = pedido_base
+            resposta_base = porta.base_calculo(documento, corpo)
+            base = Decimal(str(resposta_base["baseRG"]))
+            avisos_base = [f"Componente oficial, base de cálculo: {aviso}." for aviso in resposta_base.get("avisos") or []]
+            recibo |= {"requisicao_base": {"documento": documento, "corpo": corpo}, "resposta_base": resposta_base}
+        requisicao = montar_requisicao(op, av, id_operacao, base)
         resposta = porta.calcular(requisicao)
         versao = porta.versao()
         resultado = interpretar(resposta)
@@ -234,7 +271,7 @@ def simular(op: Operacao, pacote: Pacote, porta: PortaCalculadora, *, agora: dat
             "requisicao_oficial": requisicao,
             "resposta_oficial": resposta,
             "resultado": resultado.como_dict(),
-            "hipoteses": [*av.hipoteses, HIPOTESE_HORA],
+            "hipoteses": [*av.hipoteses, HIPOTESE_HORA, *avisos_base],
         }
         recibo["versoes"]["calculadora"] = {"versaoApp": versao["versaoApp"], "versaoDb": versao["versaoDb"],
                                             "imagem": f"trilha-fiscal/calculadora-oficial:{versao['versaoApp']}"}
@@ -243,9 +280,12 @@ def simular(op: Operacao, pacote: Pacote, porta: PortaCalculadora, *, agora: dat
             recibo["conferencia"] = {"ok": all(c.ok for c in checagens), "checagens": [c.como_dict() for c in checagens]}
             local = av.local_operacao.local
             nome = porta.nome_municipio(local.uf, local.municipio) or str(local.municipio)
-            recibo["explicacao"] = explicar(op, av, resultado, pacote, classificacao, f"{nome}/{local.uf}")
-    recibo["hash"] = hashlib.sha256(_canonico(
-        {"entrada": entrada, "versoes": recibo["versoes"], "resposta_oficial": recibo["resposta_oficial"]})).hexdigest()
+            recibo["explicacao"] = explicar(op, av, resultado, pacote, classificacao, f"{nome}/{local.uf}",
+                                            base_oficial=recibo["resposta_base"] is not None)
+    selado = {"entrada": entrada, "versoes": recibo["versoes"], "resposta_oficial": recibo["resposta_oficial"]}
+    if recibo["resposta_base"] is not None:  # recibos sem base oficial mantêm o hash da versão anterior
+        selado["resposta_base"] = recibo["resposta_base"]
+    recibo["hash"] = hashlib.sha256(_canonico(selado)).hexdigest()
     return recibo
 
 

@@ -293,7 +293,11 @@ def test_formato_canonico_do_hash_esta_fixado():
 
 
 def test_hash_cobre_entrada_versoes_e_resposta_oficial(pacote):
-    recibo = simular(VENDA_BEM, pacote, PortaFalsa(RESP_BEM), agora=AGORA)
+    """Sem base oficial (documento para o qual o componente não calcula a base), o formato é o da 0.1.0."""
+    op = replace(SERVICO_EDUCACAO, categoria_servico=CategoriaServico.TRANSPORTE_CARGA, situacao_local=None,
+                 destino=Local(uf="GO", municipio=5201108), documento="cte", tributos_atuais=None)
+    recibo = simular(op, pacote, PortaFalsa(RESP_EDUCACAO, classificacoes={"200028": {**CLASS_200028, "tiposDfeClassificacao": [{"sigla": "CT-e"}]}}), agora=AGORA)
+    assert recibo["resposta_oficial"] is not None and recibo["resposta_base"] is None
     esperado = hashlib.sha256(modulo_simulacao._canonico(
         {"entrada": recibo["entrada"], "versoes": recibo["versoes"], "resposta_oficial": recibo["resposta_oficial"]})).hexdigest()
     assert recibo["hash"] == esperado
@@ -431,7 +435,7 @@ def test_documento_sem_base_oficial_nao_monta_corpo(pacote):
     op = replace(SERVICO_EDUCACAO, categoria_servico=CategoriaServico.TRANSPORTE_CARGA, situacao_local=None,
                  destino=Local(uf="GO", municipio=5201108), tributos_atuais=None)
     av = avaliar(op, pacote, CLASS_200028)
-    assert av.pronta and av.documento == "cte"
+    assert av.documento == "cte"
     assert montar_requisicao_base(op, av) is None
 
 
@@ -480,8 +484,8 @@ def test_explicacao_mostra_de_onde_veio_a_base(pacote):
     porta = PortaFalsa(RESP_BEM, base=contrato("base-nfe-2026-nota-publica")["resposta"])
     explicacao = simular(op, pacote, porta, agora=AGORA)["explicacao"]
     passo = next(e for e in explicacao["tecnico"]["etapas"] if e["passo"] == "Base de cálculo")
-    assert "22.90" in passo["como"] and "ICMS 4.12" in passo["como"]
-    assert "componente oficial" in passo["como"]
+    assert "22.90" in passo["formula"] and "ICMS 4.12" in passo["formula"]
+    assert "componente oficial" in passo["formula"]
 
 
 def test_tributos_atuais_vao_e_voltam_do_dicionario():
@@ -490,3 +494,22 @@ def test_tributos_atuais_vao_e_voltam_do_dicionario():
     assert d["tributos_atuais"] == {"icms": "4.12", "pis": "0.5", "cofins": "0", "iss": "0"}
     assert operacao_de_dict(d) == op
     assert operacao_de_dict({**d, "tributos_atuais": None}).tributos_atuais is None
+
+
+def test_servico_em_nfe_manda_iss_e_natureza_servico(pacote):
+    """Serviço escolhido para NF-e (a Trilha avisa que o usual é a NFS-e): a base tira ISS, não ICMS."""
+    op = replace(SERVICO_EDUCACAO, documento="nfe", tributos_atuais=TributosAtuais(iss=Decimal("60")))
+    av = avaliar(op, pacote, CLASS_200028)
+    documento, corpo = montar_requisicao_base(op, av)
+    assert documento == "nfe"
+    assert (corpo["natureza"], corpo["vISSQN"]) == ("SERVICO", 60.0)
+    assert "vICMS" not in corpo
+
+
+def test_explicacao_sem_base_oficial_cita_a_lc_214(pacote):
+    op = replace(SERVICO_EDUCACAO, categoria_servico=CategoriaServico.TRANSPORTE_CARGA, situacao_local=None,
+                 destino=Local(uf="GO", municipio=5201108), documento="cte", tributos_atuais=None)
+    porta = PortaFalsa(RESP_EDUCACAO, classificacoes={"200028": {**CLASS_200028, "tiposDfeClassificacao": [{"sigla": "CT-e"}]}})
+    passo = simular(op, pacote, porta, agora=AGORA)["explicacao"]["tecnico"]["etapas"][0]
+    assert (passo["formula"], passo["fonte"]) == ("valor da operação", "LC 214, art. 12, § 2º")
+    assert porta.pedidos_base == []

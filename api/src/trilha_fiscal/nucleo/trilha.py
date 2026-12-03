@@ -38,6 +38,13 @@ SITUACAO_AUTOMATICA = {
     CategoriaServico.TRANSPORTE_CARGA: "transporte-carga",
     CategoriaServico.TRANSPORTE_PASSAGEIROS: "transporte-passageiros",
 }
+# Documentos para os quais o componente oficial 1.7.3 calcula a base (base-calculo-unificada e -nfse).
+BASE_OFICIAL = {"nfe", "nfce", "nfse"}
+CAMPOS_TRIBUTOS_ATUAIS = {Natureza.BEM: [("icms", "ICMS"), ("pis", "PIS"), ("cofins", "Cofins")],
+                          Natureza.SERVICO: [("iss", "ISS"), ("pis", "PIS"), ("cofins", "Cofins")]}
+MOTIVO_TRIBUTOS_ATUAIS = (
+    "Na transição, eles não entram na base do IBS e da CBS (ICMS e ISS de 2026 a 2032; PIS e Cofins em 2026). "
+    "A Trilha manda os valores para o componente oficial, que calcula a base. Se não houver, informe 0.")
 ROTULO_PAPEL = {"origem": "estabelecimento do fornecedor (ou início do trajeto)", "destino": "destino", "prestacao": "local da prestação"}
 
 
@@ -240,6 +247,27 @@ def _documento(op: Operacao, pacote: Pacote, classificacao: dict[str, Any] | Non
                 ["calc-rr", "tabela-cclasstrib"]))
 
 
+def _tributos_atuais(op: Operacao, a: Avaliacao) -> None:
+    if op.natureza is None or op.valor is None or op.valor <= 0 or a.documento is None:
+        return
+    if a.documento not in BASE_OFICIAL:
+        a.hipoteses.append("O componente oficial 1.7.3 só calcula a base para NF-e, NFC-e e NFS-e. Aqui o valor informado é usado "
+                           "como base: informe-o já sem ICMS, ISS, PIS e Cofins.")
+        return
+    campos = CAMPOS_TRIBUTOS_ATUAIS[op.natureza]
+    if op.tributos_atuais is None:
+        nomes = ", ".join(rotulo for _, rotulo in campos[:-1]) + f" e {campos[-1][1]}"
+        a.perguntas.append(Pergunta("tributos_atuais", f"Quanto de {nomes} vem destacado nesta operação?",
+                                    MOTIVO_TRIBUTOS_ATUAIS, _opcoes(campos)))
+        return
+    valores = [getattr(op.tributos_atuais, campo) for campo, _ in campos]
+    if any(v < 0 for v in valores) or sum(valores) >= op.valor:
+        a.impedimentos.append(Impedimento(
+            "tributos-atuais-invalidos",
+            "Os tributos atuais destacados não podem ser negativos, e a soma deles precisa ser menor que o valor da operação.",
+            ["calc-rr"]))
+
+
 def _aliquotas(op: Operacao, a: Avaliacao) -> None:
     if op.data is None or op.data < INICIO_REFORMA:
         return
@@ -268,5 +296,6 @@ def avaliar(op: Operacao, pacote: Pacote, classificacao: dict[str, Any] | None) 
     _valor(op, pacote, a)
     _classificacao(op, classificacao, a)
     _documento(op, pacote, classificacao, a)
+    _tributos_atuais(op, a)
     _aliquotas(op, a)
     return a

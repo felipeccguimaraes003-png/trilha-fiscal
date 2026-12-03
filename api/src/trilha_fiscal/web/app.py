@@ -34,6 +34,15 @@ class AliquotasEntrada(BaseModel):
     ibs_mun: Decimal
 
 
+class TributosAtuaisEntrada(BaseModel):
+    """ICMS, PIS, Cofins e ISS destacados, em R$. O que não vier conta como zero."""
+
+    icms: Decimal = Field(Decimal(0), ge=0)
+    pis: Decimal = Field(Decimal(0), ge=0)
+    cofins: Decimal = Field(Decimal(0), ge=0)
+    iss: Decimal = Field(Decimal(0), ge=0)
+
+
 class OperacaoEntrada(BaseModel):
     """A operação descrita na trilha. Tudo é opcional: o que faltar vira pergunta."""
 
@@ -57,6 +66,7 @@ class OperacaoEntrada(BaseModel):
     prestacao: LocalEntrada = LocalEntrada()
     documento: str | None = None
     aliquotas: AliquotasEntrada | None = None
+    tributos_atuais: TributosAtuaisEntrada | None = None
 
     def para_operacao(self):
         return operacao_de_dict(self.model_dump(mode="json"))
